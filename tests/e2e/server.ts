@@ -40,6 +40,7 @@ export async function startFixtureServers(): Promise<FixtureServers> {
     try {
       const url = new URL(req.url ?? '/', 'http://127.0.0.1');
       const name = decodeURIComponent(url.pathname.replace(/^\//, ''));
+      if (name === 'favicon.ico') { res.writeHead(204); res.end(); return; }
       if (!name || name.includes('..')) { res.writeHead(400); res.end('bad path'); return; }
       let body = await readFile(resolve(fixturesDir, name));
       if (name.endsWith('.html')) {

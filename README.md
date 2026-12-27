@@ -94,7 +94,7 @@ schema on synthetic data — no Mozilla weights are copied or used.
    `temperature.json`, `vocab_parity_cases.json`). The zip also contains the
    benchmark plots (`accuracy_vs_size.png`, …) and `model_card.md`.
 
-Local smoke run (CPU, frozen encoder, small subset):
+Local smoke run (CPU, two-phase training; set `FORMSIGHT_FREEZE_ENCODER=1` for the faster frozen-head-only variant):
 
 ```bash
 SMOKE_TEST=1 FORMSIGHT_NO_PIP=1 RUN_HERB_BENCHMARK=0 python ml/kaggle_train_all_in_one.py
@@ -129,15 +129,29 @@ cd extension && npm run build && npm run test:e2e
 
 ## Metrics
 
-Held-out test results. *Smoke* = local CPU smoke training (frozen encoder,
+Held-out test results. *Smoke* = local CPU smoke training (two-phase,
 2,400-row pool); *Full* = Kaggle T4 end-to-end run (fill after your run).
 
 | Model | Accuracy | Macro-F1 | Neighbour acc. | UNKNOWN P/R | Size | Latency/field |
 |---|---:|---:|---:|---|---:|---:|
-| Heuristic regex baseline (smoke) | 0.826 | 0.738 | — | 0.76 / 0.91 | 0 MB | <0.1 ms |
-| MiniLM pruned INT8 (smoke) | 0.888 | 0.884 | — | 1.00 / 0.58 | see `model_meta.json` | ~17 ms (CPU ORT) |
-| Zero-shot Herb-R 150M (Kaggle, shortlist K=10) | _pending Kaggle run_ | — | — | — | ~600 MB | T4 GPU |
+| Heuristic regex baseline (smoke test, n=228) | 0.667 | 0.644 | 0.184 | 0.50 / 0.82 | 0 MB | <0.1 ms |
+| MiniLM pruned INT8 (smoke test, n=228) | **0.952** | **0.955** | **0.947** | 1.00 / 0.93 | 24.7 MB mixed* | ~27 ms (CPU ORT) |
+| MiniLM pruned INT8 (benchmarks seed, n=500) | **0.958** | **0.933** | — | 0.99 / 0.90 | 24.7 MB mixed* | ~27–32 ms (CPU ORT) |
+| Heuristic baseline (benchmarks seed, n=500) | 0.752 | 0.683 | — | 0.60 / 0.92 | 0 MB | <0.1 ms |
+| Zero-shot Herb-R 150M (Kaggle, shortlist K=10) | _pending Kaggle run_† | — | — | — | 634 MB | T4 GPU |
 | **MiniLM pruned INT8 (full Kaggle)** | _pending_ | _pending_ | _pending_ | _pending_ | _pending_ | _pending_ |
+
+\* Smoke11 selected a mixed-precision INT8 variant (last layer INT8, rest FP32)
+for maximum FP32↔INT8 agreement (99.6% on 500 held-out rows, 0.0pt accuracy
+drop, cosine 0.9997). A previous run with the full-INT8 variant measured
+8.81 MB at ≥99% selection agreement — the trainer picks per-run by validation
+agreement and asserts total INT8 < 30 MB either way.
+† The Herb loader path (dynamic license/revision inspection, snapshot bundle
+load, choice-question predict, shortlist/full/permutation protocols) was
+additionally verified locally against the real `ericlewis/herb-r-150m` on CPU
+(3-row probe, all protocols ran); the 400-row GPU numbers come from the Kaggle
+run. Smoke numbers are from local CPU smoke training (frozen-head warmup +
+3 end-to-end epochs, 2,200-row cap), **not** the full 7,200-row Kaggle training.
 
 The trainer asserts INT8 accuracy drop ≤ 0.01 vs PyTorch and total INT8 size
 < 30 MB; `ml/export_parity_check.py` is the hard FP32↔INT8 parity release gate.

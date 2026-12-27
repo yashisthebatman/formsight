@@ -1,56 +1,56 @@
 {
-  "n_test": 300,
+  "n_test": 500,
   "artifacts": "C:\\Users\\yvcha\\Desktop\\FormSight\\formsight_artifacts",
   "heuristic": {
     "overall": {
-      "accuracy": 0.7967,
-      "macro_f1": 0.7195,
-      "n": 300,
-      "unknown_precision": 0.6747,
-      "unknown_recall": 0.9655
+      "accuracy": 0.752,
+      "macro_f1": 0.6829,
+      "n": 500,
+      "unknown_precision": 0.596,
+      "unknown_recall": 0.9184
     },
     "attribute_stripped": {
-      "accuracy": 0.7381,
-      "macro_f1": 0.637,
-      "n": 126,
+      "accuracy": 0.6733,
+      "macro_f1": 0.6597,
+      "n": 202,
       "unknown_precision": 0.0,
       "unknown_recall": 0.0
     },
     "neighbor_disambiguation": {
-      "accuracy": 0.2143,
-      "macro_f1": 0.1529,
-      "n": 28,
+      "accuracy": 0.2273,
+      "macro_f1": 0.1636,
+      "n": 66,
       "unknown_precision": 0.0,
       "unknown_recall": 0.0
     },
-    "median_ms_per_field": 6.166,
+    "median_ms_per_field": 3.008,
     "size_mb": 0.0
   },
   "minilm_int8": {
     "overall": {
-      "accuracy": 0.8567,
-      "macro_f1": 0.8496,
-      "n": 300,
-      "unknown_precision": 0.9268,
-      "unknown_recall": 0.6552,
-      "ece": 0.0356
+      "accuracy": 0.958,
+      "macro_f1": 0.9332,
+      "n": 500,
+      "unknown_precision": 0.9888,
+      "unknown_recall": 0.898,
+      "ece": 0.0294
     },
     "attribute_stripped": {
-      "accuracy": 0.8889,
-      "macro_f1": 0.8357,
-      "n": 126,
+      "accuracy": 0.9505,
+      "macro_f1": 0.9171,
+      "n": 202,
       "unknown_precision": 0.0,
       "unknown_recall": 0.0
     },
     "neighbor_disambiguation": {
-      "accuracy": 0.8214,
-      "macro_f1": 0.7938,
-      "n": 28,
+      "accuracy": 0.9394,
+      "macro_f1": 0.9473,
+      "n": 66,
       "unknown_precision": 0.0,
       "unknown_recall": 0.0
     },
-    "median_ms_per_field": 27.66,
-    "size_mb": 24.67,
+    "median_ms_per_field": 30.37,
+    "size_mb": 24.66,
     "browser_wasm_compatible": true
   },
   "herb_zero_shot": {

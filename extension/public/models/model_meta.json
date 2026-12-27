@@ -1,0 +1,121 @@
+{
+  "base_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+  "base_license": "Apache-2.0 (sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2)",
+  "architecture": "BertModel pruned",
+  "encoder_layers_kept": [
+    0,
+    3,
+    7,
+    11
+  ],
+  "hidden_size": 384,
+  "vocab_size_pruned": 1213,
+  "num_classes": 68,
+  "temperature": 0.855689,
+  "checksums_sha256": {
+    "embed_int8.onnx": "28927e9545b7b59a258b3776c65fac7bf1f3597ea48f612e299ed373b0d54980",
+    "head_int8.onnx": "c4f78a5ab570db7ba30da6e9b879648969c22c4423a0f064813a40678fc99022",
+    "tokenizer.json": "626c79d3b7790ea019832362b77c5116f08b8a21a925461d8ed2871d7ee2db37",
+    "label_map.json": "fb88aa9594dc803e9a9464b222f0545b107561ee8934d4014ab76553a4187652"
+  },
+  "int8_size_mb": 24.66,
+  "int8_median_ms_per_field_cpu": 26.83,
+  "smoke_test": true,
+  "freeze_encoder": false,
+  "herb_benchmark_status": "skipped",
+  "quantization": {
+    "embed_variant": "mixed_excl_0_1_2",
+    "embed_excluded_layers": [
+      0,
+      1,
+      2
+    ],
+    "head_variant": "pc_rr",
+    "candidates": [
+      {
+        "embed": "full_int8",
+        "exclude_layers": [],
+        "head": "pc_rr",
+        "size_mb": 8.82,
+        "selection_top1_agreement": 0.991
+      },
+      {
+        "embed": "full_int8",
+        "exclude_layers": [],
+        "head": "pc_only",
+        "size_mb": 8.82,
+        "selection_top1_agreement": 0.991
+      },
+      {
+        "embed": "mixed_excl_0_1_2",
+        "exclude_layers": [
+          0,
+          1,
+          2
+        ],
+        "head": "pc_rr",
+        "size_mb": 24.66,
+        "selection_top1_agreement": 0.996
+      },
+      {
+        "embed": "mixed_excl_0_1_2",
+        "exclude_layers": [
+          0,
+          1,
+          2
+        ],
+        "head": "pc_only",
+        "size_mb": 24.66,
+        "selection_top1_agreement": 0.995
+      },
+      {
+        "embed": "mixed_excl_1_2_3",
+        "exclude_layers": [
+          1,
+          2,
+          3
+        ],
+        "head": "pc_rr",
+        "size_mb": 24.66,
+        "selection_top1_agreement": 0.993
+      },
+      {
+        "embed": "mixed_excl_1_2_3",
+        "exclude_layers": [
+          1,
+          2,
+          3
+        ],
+        "head": "pc_only",
+        "size_mb": 24.66,
+        "selection_top1_agreement": 0.993
+      },
+      {
+        "embed": "mixed_excl_0_3",
+        "exclude_layers": [
+          0,
+          3
+        ],
+        "head": "pc_rr",
+        "size_mb": 19.38,
+        "selection_top1_agreement": 0.992
+      },
+      {
+        "embed": "mixed_excl_0_3",
+        "exclude_layers": [
+          0,
+          3
+        ],
+        "head": "pc_only",
+        "size_mb": 19.38,
+        "selection_top1_agreement": 0.992
+      }
+    ]
+  },
+  "licenses": {
+    "minilm_base": "Apache-2.0",
+    "herb_r_150m": "recorded dynamically in benchmark_results.json",
+    "lfm2_5_350m_optional": "LFM Open License v1.0 (lfm1.0) - see README",
+    "inspiration": "Firefox-AI/form-autofill & Mozilla/form-autofill-embed triple-encoder design (own clean weights/head, no copied weights)"
+  }
+}
