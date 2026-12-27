@@ -1,0 +1,29 @@
+# dependencies / builds
+node_modules/
+extension/dist/
+dist/
+*.tsbuildinfo
+
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# ml working dirs (artifacts that ARE shipped live in extension/public/models/)
+ml/data/
+formsight_artifacts_local/
+formsight_artifacts.zip
+artifacts_local/
+.tmp/
+out/
+
+# playwright
+test-results/
+playwright-report/
+.user-data-test/
+
+# secrets / real user data must never be committed
+*.vault.json
+!tests/fixtures/*.html
+.env
