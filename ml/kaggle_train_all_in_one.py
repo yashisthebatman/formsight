@@ -1275,10 +1275,15 @@ def train_head_frozen(model, train_rows, val_rows, tokenizer, device, epochs=25,
     def fused(d):
         return np.concatenate([d["cur"], d["prev"], d["next"], d["cur"] - d["prev"], d["cur"] - d["next"]], axis=1).astype(np.float32)
 
-    Xtr, Xva = torch.tensor(fused(tr)), torch.tensor(fused(va))
-    ytr = torch.tensor([LABEL_MAP[r["canonical_key"]] for r in train_rows])
+    # Cached embeddings come back on CPU (numpy); the head may live on CUDA.
+    # Tensors fed to the head must be on the head's device (crashes on GPU
+    # with "mat1 is on cpu, different from other tensors on cuda:0" otherwise;
+    # invisible in CPU-only local runs).
+    dev = model.head_fc1.weight.device
+    Xtr, Xva = torch.tensor(fused(tr), device=dev), torch.tensor(fused(va), device=dev)
+    ytr = torch.tensor([LABEL_MAP[r["canonical_key"]] for r in train_rows], device=dev)
     yva = [LABEL_MAP[r["canonical_key"]] for r in val_rows]
-    weights = _class_weights(ytr.tolist(), len(CANONICAL_KEYS))
+    weights = _class_weights(ytr.detach().cpu().tolist(), len(CANONICAL_KEYS)).to(dev)
     opt = torch.optim.AdamW([model.head_fc1.weight, model.head_fc1.bias,
                              model.head_fc2.weight, model.head_fc2.bias], lr=lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, T_max=max(1, epochs))
