@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Open Shadow DOM form</title></head>
+<body><h1>Open Shadow DOM form</h1>
+
+<form><label for="top-name">Full Name</label><input id="top-name" name="full_name" data-expected="person.full_name"/></form>
+<div id="host"></div>
+<script>
+const sr=document.getElementById('host').attachShadow({mode:'open'});
+sr.innerHTML = `<label for="s-email">Email</label><input id="s-email" name="email" type="email"/>
+<label for="s-city">City</label><input id="s-city" name="city"/>`;
+</script>
+</body></html>

@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Cross-origin iframe resilience</title></head>
+<body><h1>Cross-origin iframe resilience</h1>
+
+<label for="x-name">Full Name</label><input id="x-name" name="full_name" data-expected="person.full_name"/>
+<iframe id="xframe" src="__ALT_ORIGIN__/alt.html" width="400" height="120"></iframe>
+<label for="x-email">Email</label><input id="x-email" name="email" type="email" data-expected="contact.email"/>
+</body></html>

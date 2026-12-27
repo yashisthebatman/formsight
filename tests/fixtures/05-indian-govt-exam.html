@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Indian Govt Exam Portal</title></head>
+<body><h1>Indian Govt Exam Portal</h1>
+
+<form>
+ <label for="g-fname">FATHER'S NAME</label><input id="g-fname" name="txtFatherName" data-expected="person.father_name"/>
+ <label for="g-mname">MOTHER'S NAME</label><input id="g-mname" name="txtMotherName" data-expected="person.mother_name"/>
+ <label for="g-dob">DATE OF BIRTH</label><input id="g-dob" name="txtDOB" placeholder="DD/MM/YYYY" data-expected="person.dob"/>
+ <h3>Correspondence Address</h3>
+ <label for="g-cl1">Line 1</label><input id="g-cl1" name="txtAddr1" data-expected="addr_curr.line1"/>
+ <label for="g-ccity">City</label><input id="g-ccity" name="txtCity" data-expected="addr_curr.city"/>
+ <label for="g-cstate">State</label><input id="g-cstate" name="txtState" data-expected="addr_curr.state"/>
+ <label for="g-cpin">PIN Code</label><input id="g-cpin" name="txtPIN" maxlength="6" placeholder="e.g. 226001" data-expected="addr_curr.postal_code"/>
+ <h3>Permanent Address</h3>
+ <label for="g-pl1">Line 1</label><input id="g-pl1" name="txtPAddr1" data-expected="addr_perm.line1"/>
+ <label for="g-pcity">City</label><input id="g-pcity" name="txtPCity" data-expected="addr_perm.city"/>
+ <label for="g-pstate">State</label><input id="g-pstate" name="txtPState" data-expected="addr_perm.state"/>
+ <label for="g-ppin">PIN Code</label><input id="g-ppin" name="txtPPIN" maxlength="6" data-expected="addr_perm.postal_code"/>
+ <label for="g-mob">Mobile Number</label><input id="g-mob" name="txtMob" type="tel" maxlength="10" data-expected="contact.phone_local_10"/>
+</form>
+</body></html>

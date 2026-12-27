@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>SaaS checkout with card fields</title></head>
+<body><h1>SaaS checkout with card fields</h1>
+
+<h3>Billing Address</h3>
+<label for="b-fn">First Name</label><input id="b-fn" name="given-name" autocomplete="given-name" data-expected="person.first_name"/>
+<label for="b-ln">Last Name</label><input id="b-ln" name="family-name" autocomplete="family-name" data-expected="person.last_name"/>
+<label for="b-a1">Address Line 1</label><input id="b-a1" name="addr1" autocomplete="address-line1" data-expected="addr_curr.line1"/>
+<label for="b-city">City</label><input id="b-city" name="city" autocomplete="address-level2" data-expected="addr_curr.city"/>
+<label for="b-zip">ZIP Code</label><input id="b-zip" name="zip" autocomplete="postal-code" data-expected="addr_curr.postal_code"/>
+<label for="b-cc">Card Number</label><input id="b-cc" name="card_number" autocomplete="cc-number"/>
+<label for="b-exp">Expiry Date (MM/YY)</label><input id="b-exp" name="cc_exp" autocomplete="cc-exp"/>
+<label for="b-cvv">CVV</label><input id="b-cvv" name="cvv" type="password"/>
+</body></html>

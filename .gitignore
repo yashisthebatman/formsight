@@ -13,6 +13,7 @@ __pycache__/
 # ml working dirs (artifacts that ARE shipped live in extension/public/models/)
 ml/data/
 formsight_artifacts_local/
+formsight_artifacts/
 formsight_artifacts.zip
 artifacts_local/
 .tmp/

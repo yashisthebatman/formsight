@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Profile settings</title></head>
+<body><h1>Profile settings</h1>
+
+<label for="pr-preferred">Preferred Name</label><input id="pr-preferred" name="preferred" data-expected="person.preferred_name"/>
+<label for="pr-first">First Name</label><input id="pr-first" name="first" data-expected="person.first_name"/>
+<label for="pr-alt">Alternate Email</label><input id="pr-alt" name="alt_email" type="email" data-expected="contact.alt_email"/>
+<label for="pr-marital">Marital Status</label>
+<select id="pr-marital" name="marital" data-expected="person.marital_status"><option value="">Select</option><option>Single</option><option>Married</option></select>
+<label for="pr-nat">Nationality</label><input id="pr-nat" name="nationality" data-expected="person.nationality"/>
+</body></html>

@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Greenhouse ATS</title></head>
+<body><h1>Greenhouse ATS</h1>
+
+<form id="gh">
+ <label for="gh-name">Full Name *</label><input id="gh-name" name="name" type="text" placeholder="e.g. Aarav Sharma" data-expected="person.full_name"/>
+ <label for="gh-email">Email</label><input id="gh-email" name="email" type="email" data-expected="contact.email"/>
+ <label for="gh-phone">Phone</label><input id="gh-phone" name="phone" type="tel" placeholder="+91 9876500001" data-expected="contact.phone_full"/>
+ <label for="gh-li">LinkedIn Profile</label><input id="gh-li" name="linkedin" type="url" data-expected="links.linkedin"/>
+ <label for="gh-company">Current Company</label><input id="gh-company" name="company" type="text" data-expected="work.current_company"/>
+ <label for="gh-exp">Total Experience (years)</label><input id="gh-exp" name="exp" type="number" data-expected="work.total_exp_years"/>
+</form>
+</body></html>

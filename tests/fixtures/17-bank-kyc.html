@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Bank KYC (sensitive opt-in)</title></head>
+<body><h1>Bank KYC (sensitive opt-in)</h1>
+
+<label for="k-name">Full Name</label><input id="k-name" name="full_name" data-expected="person.full_name"/>
+<label for="k-pan">PAN Number</label><input id="k-pan" name="pan" data-expected="gov_id.pan_masked_optin"/>
+<label for="k-aadhaar">Aadhaar Number</label><input id="k-aadhaar" name="aadhaar" data-expected="gov_id.aadhaar_masked_optin"/>
+<label for="k-email">Email</label><input id="k-email" name="email" type="email" data-expected="contact.email"/>
+</body></html>

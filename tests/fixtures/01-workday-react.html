@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Workday style (React controlled)</title></head>
+<body><h1>Workday style (React controlled)</h1>
+
+<div id="root"></div>
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script>
+const e = React.createElement;
+function App(){
+  const [name,setName]=React.useState('');
+  const [email,setEmail]=React.useState('');
+  const [phone,setPhone]=React.useState('');
+  const [state,setState]=React.useState('');
+  return e('form',{id:'wd-form'},
+    e('div',{key:'a'}, e('label',{htmlFor:':r1a:'},'Full Name'), e('input',{id:':r1a:','data-automation-id':'fullName',value:name,onChange:(ev)=>setName(ev.target.value),'data-expected':'person.full_name','data-testid':'wd-name'})),
+    e('div',{key:'b'}, e('label',{htmlFor:':r2b:'},'Email Address'), e('input',{id:':r2b:','data-automation-id':'email',type:'email',value:email,onChange:(ev)=>setEmail(ev.target.value),'data-expected':'contact.email','data-testid':'wd-email'})),
+    e('div',{key:'c'}, e('label',{htmlFor:':r3c:'},'Phone'), e('input',{id:':r3c:',type:'tel',placeholder:'+91 9876500001',value:phone,onChange:(ev)=>setPhone(ev.target.value),'data-expected':'contact.phone_full','data-testid':'wd-phone'})),
+    e('div',{key:'d'}, e('label',{htmlFor:':r4d:'},'State'), e('select',{id:':r4d:',value:state,onChange:(ev)=>setState(ev.target.value),'data-expected':'addr_curr.state','data-testid':'wd-state'},
+      e('option',{value:'',key:'0'},'Select'), e('option',{value:'UP',key:'1'},'Uttar Pradesh'), e('option',{value:'DL',key:'2'},'Delhi'))),
+    e('div',{key:'e','data-testid':'react-state-echo'}, `state=name:${name}|email:${email}|phone:${phone}|state:${state}`)
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(e(App));
+</script>
+</body></html>

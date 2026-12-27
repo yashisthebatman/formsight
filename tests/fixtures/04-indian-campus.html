@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Indian Campus Placement (Superset style)</title></head>
+<body><h1>Indian Campus Placement (Superset style)</h1>
+
+<form>
+ <h3>Personal Details</h3>
+ <label for="c-name">Full Name</label><input id="c-name" name="full_name" data-expected="person.full_name"/>
+ <label for="c-dob">Date of Birth</label><input id="c-dob" name="dob" placeholder="dd-mm-yyyy" data-expected="person.dob"/>
+ <label for="c-email">Email ID</label><input id="c-email" name="email_id" type="email" data-expected="contact.email"/>
+ <label for="c-mob">Mob No *</label><input id="c-mob" name="mob_no" type="tel" maxlength="10" placeholder="9876500001" data-expected="contact.phone_local_10"/>
+ <h3>College Details</h3>
+ <label for="c-clg">Clg Name</label><input id="c-clg" name="clg_name" data-expected="edu.ug_college"/>
+ <label for="c-degree">Degree</label>
+ <select id="c-degree" name="degree" data-expected="edu.ug_degree"><option value="">Select</option><option>B.Tech</option><option>B.Sc</option><option>MBA</option></select>
+ <label for="c-branch">Branch</label>
+ <select id="c-branch" name="branch" data-expected="edu.ug_branch"><option value="">Select</option><option>Computer Science and Engineering</option><option>Mechanical Engineering</option></select>
+ <label for="c-roll">Roll No.</label><input id="c-roll" name="roll_no" data-expected="edu.ug_roll_number"/>
+ <label for="c-cgpa">CGPA (out of 10)</label><input id="c-cgpa" name="cgpa" type="number" step="0.01" placeholder="e.g. 8.75" data-expected="edu.ug_cgpa"/>
+ <label for="c-back">Active Backlogs</label><input id="c-back" name="backlogs" type="number" data-expected="edu.backlogs_count"/>
+ <h3>Class 10 Details</h3>
+ <label for="c-b10">Board</label><input id="c-b10" name="board10" data-expected="edu.class10_board"/>
+ <label for="c-p10">10th %age</label><input id="c-p10" name="pct10" type="number" step="0.1" data-expected="edu.class10_percentage"/>
+ <h3>Class 12 Details</h3>
+ <label for="c-b12">Board</label><input id="c-b12" name="board12" data-expected="edu.class12_board"/>
+ <label for="c-p12">Percentage</label><input id="c-p12" name="pct12" type="number" step="0.1" data-expected="edu.class12_percentage"/>
+ <label for="c-li">LinkedIn URL</label><input id="c-li" name="linkedin" data-expected="links.linkedin"/>
+</form>
+</body></html>

@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>aria-label fields</title></head>
+<body><h1>aria-label fields</h1>
+
+<input aria-label="Full Name" name="a1" data-expected="person.full_name"/>
+<input aria-label="Email" name="a2" type="email" data-expected="contact.email"/>
+<span id="dob-lbl">Date of Birth</span>
+<input aria-labelledby="dob-lbl" name="a3" placeholder="dd-mm-yyyy" data-expected="person.dob"/>
+</body></html>

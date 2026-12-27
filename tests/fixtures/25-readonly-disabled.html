@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Readonly and disabled fields</title></head>
+<body><h1>Readonly and disabled fields</h1>
+
+<label for="ro-email">Email</label><input id="ro-email" name="email" type="email" value="prefilled@example.com" readonly/>
+<label for="di-name">Full Name</label><input id="di-name" name="full_name" disabled/>
+<label for="ok-phone">Phone Number</label><input id="ok-phone" name="phone" type="tel" placeholder="+91 9876500001" data-expected="contact.phone_full"/>
+</body></html>
