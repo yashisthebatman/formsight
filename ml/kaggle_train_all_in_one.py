@@ -417,6 +417,24 @@ ARCHETYPES = [
                 _f("addr_curr.state", "Address"), _f("contact.phone_country_code", "Contact"),
                 _f("contact.phone_local_10", "Contact"), _f("edu.class10_year", "Education"),
                 _f("edu.class12_year", "Education"), _f("edu.ug_start_year", "Education")]},
+    {"family": "address_blocks_only", "domain": "gov_exam", "weight": 8, "style": "indian_gov",
+     "fields": [_f("addr_curr.line1", "Current Address", labels=["Line 1"]),
+                _f("addr_curr.city", "Current Address", labels=["City"]),
+                _f("addr_curr.state", "Current Address", labels=["State"]),
+                _f("addr_curr.postal_code", "Current Address", labels=["PIN Code"]),
+                _f("addr_perm.line1", "Permanent Address", labels=["Line 1"]),
+                _f("addr_perm.city", "Permanent Address", labels=["City"]),
+                _f("addr_perm.state", "Permanent Address", labels=["State"]),
+                _f("addr_perm.postal_code", "Permanent Address", labels=["PIN Code"])]},
+    {"family": "education_blocks_only", "domain": "campus_placement", "weight": 8, "style": "indian_campus",
+     "fields": [_f("edu.class10_school", "Class 10 Details", labels=["School"]),
+                _f("edu.class10_board", "Class 10 Details", labels=["Board"]),
+                _f("edu.class10_percentage", "Class 10 Details", labels=["Percentage"]),
+                _f("edu.class10_year", "Class 10 Details", labels=["Passing Year"]),
+                _f("edu.class12_school", "Class 12 Details", labels=["School"]),
+                _f("edu.class12_board", "Class 12 Details", labels=["Board"]),
+                _f("edu.class12_percentage", "Class 12 Details", labels=["Percentage"]),
+                _f("edu.class12_year", "Class 12 Details", labels=["Passing Year"])]},
     {"family": "contact_newsletter", "domain": "engagement", "weight": 4, "style": "saas",
      "fields": [_f("person.first_name", "Contact Us"), _f("contact.email", "Contact Us"),
                 _f("contact.phone_country_code", "Contact Us"), _f("addr_perm.district", "Region"),
@@ -1367,37 +1385,67 @@ def export_onnx(model, embed_model, head_model, out_dir, device, eval_rows=None,
         opset_version=17, do_constant_folding=True)
     for name in ("embed", "head"):
         _slim(out / f"{name}_fp32.onnx", out / f"{name}_fp32_slim.onnx")
-    quantize_int8(out / "head_fp32_slim.onnx", out / "head_int8.onnx")
-    # Embed quantization self-heal: full INT8 first; if FP32/INT8 top-1 agreement
-    # on *validation* rows misses 99%, fall back to mixed-precision variants that
-    # keep sensitive transformer layers in FP32 (still one embed_int8.onnx file,
-    # total size assert < 30 MB in main). Selection uses val only - never test.
-    candidates = [("full_int8", []), ("mixed_excl_1_2_3", [1, 2, 3]), ("mixed_excl_0_3", [0, 3])]
+    # Quantization self-heal with selection on train+val rows ONLY (never test):
+    # full INT8 is tried first (smallest); if FP32/INT8 top-1 agreement misses
+    # 99% on the selection set, mixed-precision variants are scored too —
+    # embed variants keep sensitive transformer layers in FP32, head variants
+    # toggle reduce_range. Smallest combo passing the gate wins; the total
+    # size assert (< 30 MB) still applies in main. All combos are logged.
+    from onnxruntime.quantization import QuantType as _QT, quantize_dynamic as _qd
+
     cand_dir = out / ".quant_candidates"
     cand_dir.mkdir(exist_ok=True)
+    embed_cands = [("full_int8", []), ("mixed_excl_0_1_2", [0, 1, 2]),
+                   ("mixed_excl_1_2_3", [1, 2, 3]), ("mixed_excl_0_3", [0, 3])]
+    head_cands = [("pc_rr", dict(per_channel=True, reduce_range=True, weight_type=_QT.QInt8)),
+                  ("pc_only", dict(per_channel=True, reduce_range=False, weight_type=_QT.QInt8))]
+    embed_paths = {}
+    for cand_name, excl in embed_cands:
+        p = cand_dir / f"embed_{cand_name}.onnx"
+        _quantize_embed(out / "embed_fp32_slim.onnx", p, excl)
+        embed_paths[cand_name] = (p, excl)
+    head_paths = {}
+    for cand_name, kwargs in head_cands:
+        p = cand_dir / f"head_{cand_name}.onnx"
+        try:
+            _qd(str(out / "head_fp32_slim.onnx"), str(p), **kwargs)
+            head_paths[cand_name] = p
+        except Exception as e:
+            print(f"[warn] head quantize {cand_name} failed: {e}")
+    if not head_paths:  # last-resort plain quantization (spec fallback chain)
+        quantize_int8(out / "head_fp32_slim.onnx", out / "head_int8.onnx")
+        head_paths = {"pc_rr": out / "head_int8.onnx"}
     scored = []
-    for cand_name, excl in candidates:
-        cand_path = cand_dir / f"embed_{cand_name}.onnx"
-        _quantize_embed(out / "embed_fp32_slim.onnx", cand_path, excl)
-        entry = {"name": cand_name, "exclude_layers": excl, "path": str(cand_path),
-                 "size_mb": round(cand_path.stat().st_size / 1e6, 2)}
-        if eval_rows and tokenizer is not None:
-            import numpy as _np
-            sub = list(eval_rows)[:400]
-            fp = onnx_predict(out / "embed_fp32_slim.onnx", out / "head_fp32_slim.onnx", sub, tokenizer)
-            cand_res = onnx_predict(cand_path, out / "head_int8.onnx", sub, tokenizer)
-            agree = float(_np.mean(_np.argmax(fp["logits"], axis=1) == _np.argmax(cand_res["logits"], axis=1)))
-            entry["val_top1_agreement"] = round(agree, 4)
-        scored.append(entry)
-        print(f"[quantize-candidate] {entry}")
-    passing = [s for s in scored if s.get("val_top1_agreement", 0) >= 0.99]
+    fp_argmax = None
+    sub = list(eval_rows)[:1000] if eval_rows else []
+    if sub and tokenizer is not None:
+        import numpy as _np
+        fp = onnx_predict(out / "embed_fp32_slim.onnx", out / "head_fp32_slim.onnx", sub, tokenizer)
+        fp_argmax = _np.argmax(fp["logits"], axis=1)
+    for ename, (epath, excl) in embed_paths.items():
+        for hname, hpath in head_paths.items():
+            entry = {"embed": ename, "exclude_layers": excl, "head": hname,
+                     "embed_path": str(epath), "head_path": str(hpath),
+                     "size_mb": round((epath.stat().st_size + hpath.stat().st_size) / 1e6, 2)}
+            if fp_argmax is not None:
+                import numpy as _np
+                cand_res = onnx_predict(epath, hpath, sub, tokenizer)
+                entry["selection_top1_agreement"] = round(
+                    float(_np.mean(_np.argmax(cand_res["logits"], axis=1) == fp_argmax)), 4)
+            scored.append(entry)
+            print(f"[quantize-candidate] {entry['embed']}+{entry['head']} size={entry['size_mb']}MB "
+                  f"sel_agree={entry.get('selection_top1_agreement')}")
+    passing = [s for s in scored if s.get("selection_top1_agreement", 0) >= 0.99]
     chosen = min(passing, key=lambda s: s["size_mb"]) if passing else \
-        max(scored, key=lambda s: (s.get("val_top1_agreement", 0), -s["size_mb"]))
-    print(f"[quantize] chosen embed variant: {chosen['name']} (val agreement={chosen.get('val_top1_agreement')}, {chosen['size_mb']} MB)")
-    shutil.copy(chosen["path"], out / "embed_int8.onnx")
+        max(scored, key=lambda s: (s.get("selection_top1_agreement", 0), -s["size_mb"]))
+    print(f"[quantize] chosen: embed={chosen['embed']} head={chosen['head']} "
+          f"(sel agreement={chosen.get('selection_top1_agreement')}, {chosen['size_mb']} MB)")
+    shutil.copy(chosen["embed_path"], out / "embed_int8.onnx")
+    shutil.copy(chosen["head_path"], out / "head_int8.onnx")
     embed_model.to(_dev); head_model.to(_dev)
-    return out, {"embed_variant": chosen["name"], "embed_excluded_layers": chosen["exclude_layers"],
-                 "candidates": [{k: v for k, v in s.items() if k != "path"} for s in scored]}
+    return out, {"embed_variant": chosen["embed"], "embed_excluded_layers": chosen["exclude_layers"],
+                 "head_variant": chosen["head"],
+                 "candidates": [{k: v for k, v in s.items() if k not in ("embed_path", "head_path")} for s in scored]}
 
 
 def onnx_predict(embed_path, head_path, rows, tokenizer, temperature=1.0, bs=64):
@@ -1915,7 +1963,7 @@ def main():
     print(f"[calibration] temperature={temperature:.4f} ECE {ece_raw:.4f} -> {ece_cal:.4f}")
 
     _, quant_info = export_onnx(model, embed_model, head_model, artifacts, device,
-                                eval_rows=val_rows, tokenizer=tokenizer)
+                                eval_rows=val_rows + train_rows[:700], tokenizer=tokenizer)
     size_int8 = sum((artifacts / n).stat().st_size for n in ("embed_int8.onnx", "head_int8.onnx"))
     print(f"[export] INT8 total = {size_int8 / 1e6:.2f} MB (embed {Path(artifacts/'embed_int8.onnx').stat().st_size/1e6:.2f} + head {Path(artifacts/'head_int8.onnx').stat().st_size/1e6:.2f})")
     assert size_int8 < 30_000_000, f"INT8 download too large: {size_int8} bytes"
@@ -2020,6 +2068,8 @@ def main():
     zip_path = out_root / "formsight_artifacts.zip"
     with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for p in sorted(artifacts.rglob("*")):
+            if ".quant_candidates" in str(p) or ".tmp_" in p.name:
+                continue
             if p.is_file() and "_fp32" not in p.name and p.name not in ("embed_fp32.onnx", "head_fp32.onnx"):
                 zf.write(p, f"formsight_artifacts/{p.relative_to(artifacts)}")
     print(f"[package] wrote {zip_path} ({zip_path.stat().st_size / 1e6:.2f} MB)")

@@ -1,0 +1,12 @@
+{
+  "name": "formsight",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FormSight monorepo root. The extension lives in extension/; this root package owns @playwright/test so the E2E CLI and specs share one instance.",
+  "scripts": {
+    "test:e2e": "playwright test -c extension/playwright.config.ts"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0"
+  }
+}

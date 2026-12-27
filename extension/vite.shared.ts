@@ -18,10 +18,13 @@ export function copyExtensionAssets(): Plugin {
       const wasmDst = resolve(dist, 'wasm');
       mkdirSync(wasmDst, { recursive: true });
       if (existsSync(wasmSrc)) {
-        // Only the CPU SIMD threaded binary is bundled (single-threaded use in
-        // the offscreen document); copying all ORT variants would add ~75 MB.
+        // ORT-Web 1.21's wasm backend dynamically imports the JSEP glue
+        // (ort-wasm-simd-threaded.jsep.mjs) + binary from wasmPaths, so those
+        // two files are bundled; the asyncify/jspi variants are not (~45 MB saved).
         for (const f of readdirSync(wasmSrc)) {
-          if (f === 'ort-wasm-simd-threaded.wasm') copyFileSync(resolve(wasmSrc, f), resolve(wasmDst, f));
+          if (f === 'ort-wasm-simd-threaded.jsep.wasm' || f === 'ort-wasm-simd-threaded.jsep.mjs') {
+            copyFileSync(resolve(wasmSrc, f), resolve(wasmDst, f));
+          }
         }
       }
       // Vite also emits ORT's JSEP/WebGPU wasm as a bundled asset (~29 MB);

@@ -76,7 +76,10 @@ test.beforeAll(async () => {
   servers = await startFixtureServers();
   const userDataDir = mkdtempSync(join(tmpdir(), 'formsight-e2e-'));
   context = await chromium.launchPersistentContext(userDataDir, {
-    headless: true,
+    // Full Chromium (not headless-shell): MV3 extensions do not run in the
+    // headless shell. On Linux CI run under xvfb (xvfb-run npm run test:e2e).
+    channel: 'chromium',
+    headless: false,
     args: [
       `--load-extension=${DIST}`,
       `--disable-extensions-except=${DIST}`,
@@ -97,8 +100,8 @@ test.beforeAll(async () => {
 });
 
 test.afterAll(async () => {
-  await context.close();
-  await servers.close();
+  await context?.close();
+  await servers?.close();
 });
 
 test('extension loads: service worker + popup unlock with demo profile', async () => {

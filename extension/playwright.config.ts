@@ -1,7 +1,8 @@
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 export default {
-  testDir: resolve(__dirname, '../tests/e2e'),
+  testDir: resolve(dirname(fileURLToPath(import.meta.url)), '../tests/e2e'),
   testMatch: '**/*.spec.ts',
   timeout: 240_000,
   workers: 1,

@@ -65,6 +65,7 @@ async function runFill(payload: FillPayload): Promise<{ outcomes: FillOutcome[];
       if (minilm) {
         disagreements = heur.filter((h, i) => h.canonical_key !== minilm[i].canonical_key).length;
         predictions = minilm;
+        engineUsed = 'minilm (compare)';
       } else {
         predictions = heur;
         engineUsed = 'heuristic (MiniLM unavailable)';

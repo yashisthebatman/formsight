@@ -1,0 +1,60 @@
+{
+  "n_test": 300,
+  "artifacts": "C:\\Users\\yvcha\\Desktop\\FormSight\\formsight_artifacts",
+  "heuristic": {
+    "overall": {
+      "accuracy": 0.7967,
+      "macro_f1": 0.7195,
+      "n": 300,
+      "unknown_precision": 0.6747,
+      "unknown_recall": 0.9655
+    },
+    "attribute_stripped": {
+      "accuracy": 0.7381,
+      "macro_f1": 0.637,
+      "n": 126,
+      "unknown_precision": 0.0,
+      "unknown_recall": 0.0
+    },
+    "neighbor_disambiguation": {
+      "accuracy": 0.2143,
+      "macro_f1": 0.1529,
+      "n": 28,
+      "unknown_precision": 0.0,
+      "unknown_recall": 0.0
+    },
+    "median_ms_per_field": 6.166,
+    "size_mb": 0.0
+  },
+  "minilm_int8": {
+    "overall": {
+      "accuracy": 0.8567,
+      "macro_f1": 0.8496,
+      "n": 300,
+      "unknown_precision": 0.9268,
+      "unknown_recall": 0.6552,
+      "ece": 0.0356
+    },
+    "attribute_stripped": {
+      "accuracy": 0.8889,
+      "macro_f1": 0.8357,
+      "n": 126,
+      "unknown_precision": 0.0,
+      "unknown_recall": 0.0
+    },
+    "neighbor_disambiguation": {
+      "accuracy": 0.8214,
+      "macro_f1": 0.7938,
+      "n": 28,
+      "unknown_precision": 0.0,
+      "unknown_recall": 0.0
+    },
+    "median_ms_per_field": 27.66,
+    "size_mb": 24.67,
+    "browser_wasm_compatible": true
+  },
+  "herb_zero_shot": {
+    "status": "skipped",
+    "reason": "pass --herb (runs by default on Kaggle GPU)"
+  }
+}
