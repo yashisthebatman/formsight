@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "FormSight — Local AI Autofill",
+  "short_name": "FormSight",
+  "version": "0.1.0",
+  "description": "Privacy-first local AI autofill. Models only see sanitised form structure; your values stay in an encrypted local vault. Zero servers, zero auto-submit.",
+  "minimum_chrome_version": "116",
+  "icons": {
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "FormSight",
+    "default_icon": {
+      "128": "icons/icon128.png"
+    }
+  },
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  "permissions": [
+    "storage",
+    "activeTab",
+    "offscreen"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content/content.js"],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self';"
+  },
+  "web_accessible_resources": [
+    {
+      "resources": ["wasm/*.wasm"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "name": "formsight-extension",
+  "version": "0.1.0",
+  "private": true,
+  "description": "FormSight - privacy-first local AI autofill (MV3). Models never see user values; values come from an encrypted local vault.",
+  "type": "module",
+  "scripts": {
+    "copy-schema": "node scripts/copy-schema.mjs",
+    "dev": "npm run copy-schema && vite build --watch",
+    "build": "npm run copy-schema && tsc --noEmit && vite build && vite build --config vite.content.config.ts && vite build --config vite.background.config.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:e2e": "playwright test -c playwright.config.ts"
+  },
+  "dependencies": {
+    "onnxruntime-web": "^1.21.0",
+    "preact": "^10.25.1"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.49.0",
+    "@types/chrome": "^0.0.287",
+    "jsdom": "^26.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "typescript": "^5.7.0",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
+  }
+}

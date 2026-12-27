@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>FormSight</title>
+    <style>
+      body{font-family:system-ui,sans-serif;width:340px;margin:0;padding:14px;background:#0f172a;color:#e2e8f0}
+      h1{font-size:17px;margin:0 0 2px}.sub{font-size:11px;color:#94a3b8;margin-bottom:10px}
+      label{font-size:12px;display:block;margin:8px 0 3px}
+      input,select,button{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:7px;border:1px solid #334155;background:#1e293b;color:#e2e8f0;font-size:13px}
+      button{cursor:pointer;background:#2563eb;border-color:#2563eb;color:#fff;font-weight:600;margin-top:8px}
+      button.secondary{background:#1e293b;color:#e2e8f0}
+      button:disabled{opacity:.45;cursor:default}
+      .row{display:flex;gap:8px}.row>*{flex:1}
+      .check{display:flex;gap:6px;align-items:center;font-size:12px;margin-top:8px}
+      .check input{width:auto}
+      #status{font-size:12px;white-space:pre-wrap;margin-top:10px;color:#a5b4fc;min-height:16px}
+      .privacy{font-size:11px;color:#64748b;margin-top:10px;line-height:1.45}
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/popup/popup.tsx"></script>
+  </body>
+</html>
