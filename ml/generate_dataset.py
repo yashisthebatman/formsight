@@ -435,11 +435,16 @@ def _make_field(rng, key, section, style, extras, form_idx):
         tag, ftype = "input", "radio"
     else:
         ftype = extras.get("type") or TYPE_MAP.get(key, "text")
-    if key in SELECT_OPTS and tag == "input" and ftype != "radio":
+    # Sometimes render select-mapped fields as bare text inputs (many portals
+    # do exactly this) so the model cannot rely on tag/opts alone.
+    if key in SELECT_OPTS and tag == "input" and ftype != "radio" and rng.random() < 0.72:
         tag = "select"
+        ftype = "select"
+    elif key in SELECT_OPTS and ftype == "select":
+        ftype = "text"
     opts = SELECT_OPTS.get(key, "") if tag in ("select", "input") and ftype in ("select", "radio") else ""
     placeholder = rng.choice(PLACEHOLDERS.get(key, ["", ""])) if rng.random() < 0.55 else ""
-    hint = rng.choice(HINTS.get(key, ["", ""]))
+    hint = "" if rng.random() < 0.45 else rng.choice(HINTS.get(key, ["", ""]))
     # attribute identity by style
     stripped = rng.random() < 0.50  # ~40% of all rows once UNKNOWN rows included
     name = ac = fid = ""

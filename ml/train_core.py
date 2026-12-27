@@ -342,14 +342,30 @@ def make_models(encoder, n_classes, device):
 
 
 def tokenize_rows(rows, tokenizer, max_len=128):
+    """Tokenize without padding (variable lengths); batches pad dynamically
+    to their own max length — much faster on CPU than padding to 128."""
     out = {}
     for slot in ("prev", "cur", "next"):
         enc = tokenizer([r[f"{slot}_ctx"] for r in rows], add_special_tokens=True,
-                        padding="max_length", truncation=True, max_length=max_len)
+                        padding=False, truncation=True, max_length=max_len)
         out[f"{slot}_ids"] = enc["input_ids"]
         out[f"{slot}_mask"] = enc["attention_mask"]
     out["labels"] = [LABEL_MAP[r["canonical_key"]] for r in rows]
+    out["pad_id"] = int(getattr(tokenizer, "pad_token_id", 1) or 1)
     return out
+
+
+def _pad_batch(data, idx, slot, device):
+    import torch
+
+    ids_list = [data[f"{slot}_ids"][i] for i in idx]
+    maxlen = max(len(x) for x in ids_list)
+    pad_id = data.get("pad_id", 1)
+    ids = torch.tensor([x + [pad_id] * (maxlen - len(x)) for x in ids_list],
+                       dtype=torch.long, device=device)
+    mask = torch.tensor([[1] * len(x) + [0] * (maxlen - len(x)) for x in ids_list],
+                        dtype=torch.long, device=device)
+    return ids, mask
 
 
 # --------------------------------------------------------------------------
@@ -381,10 +397,10 @@ def _eval_logits(model, data, device, bs=64):
     logits_all = []
     with torch.no_grad():
         for idx in _batches(len(data["labels"]), bs):
-            def t(key):
-                return torch.tensor([data[key][i] for i in idx], dtype=torch.long, device=device)
-            logits = model(t("prev_ids"), t("prev_mask"), t("cur_ids"), t("cur_mask"),
-                           t("next_ids"), t("next_mask"))
+            p_ids, p_mask = _pad_batch(data, idx, "prev", device)
+            c_ids, c_mask = _pad_batch(data, idx, "cur", device)
+            n_ids, n_mask = _pad_batch(data, idx, "next", device)
+            logits = model(p_ids, p_mask, c_ids, c_mask, n_ids, n_mask)
             logits_all.extend(logits.float().cpu().tolist())
     return logits_all
 
@@ -403,7 +419,8 @@ def _print_epoch_metrics(tag, rows, labels, logits):
     return m
 
 
-def train_end_to_end(model, train_rows, val_rows, tokenizer, device, epochs, lr=2e-5, bs=32):
+def train_end_to_end(model, train_rows, val_rows, tokenizer, device, epochs,
+                     enc_lr=2e-5, head_lr=2e-4, bs=32, init_best_f1=-1.0, init_best_state=None):
     import copy
 
     import torch
@@ -416,27 +433,36 @@ def train_end_to_end(model, train_rows, val_rows, tokenizer, device, epochs, lr=
     loss_fn = torch.nn.CrossEntropyLoss(weight=weights, label_smoothing=0.0)
     rng = random.Random(SEED)
     total_steps = max(1, math.ceil(len(train_rows) / bs) * epochs)
-    opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=0.01)
+    # Per-group LRs are essential: the head starts random (needs ~1e-3..2e-4)
+    # while the pretrained encoder needs a small LR (2e-5). A single 2e-5 LR
+    # for both starves the head (loss stays at ln(#classes)) — verified locally.
+    for p in model.encoder.parameters():
+        p.requires_grad = True
+    opt = torch.optim.AdamW([
+        {"params": model.encoder.parameters(), "lr": enc_lr},
+        {"params": [model.head_fc1.weight, model.head_fc1.bias,
+                    model.head_fc2.weight, model.head_fc2.bias], "lr": head_lr},
+    ], weight_decay=0.01)
     warmup = max(10, total_steps // 10)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: (s + 1) / warmup if s < warmup else max(0.01, 0.5 * (1 + math.cos(math.pi * (s - warmup) / max(1, total_steps - warmup)))))
-    best_f1, best_state, patience, bad = -1.0, None, 2, 0
+    best_f1, best_state, patience, bad = init_best_f1, init_best_state, 2, 0
     for epoch in range(epochs):
         model.train()
         tot_loss = 0.0
         for idx in _batches(len(train_rows), bs, rng):
-            def t(key):
-                return torch.tensor([train_data[key][i] for i in idx], dtype=torch.long, device=device)
             labels = torch.tensor([train_data["labels"][i] for i in idx], dtype=torch.long, device=device)
             opt.zero_grad(set_to_none=True)
-            logits = model(t("prev_ids"), t("prev_mask"), t("cur_ids"), t("cur_mask"),
-                           t("next_ids"), t("next_mask"))
+            p_ids, p_mask = _pad_batch(train_data, idx, "prev", device)
+            c_ids, c_mask = _pad_batch(train_data, idx, "cur", device)
+            n_ids, n_mask = _pad_batch(train_data, idx, "next", device)
+            logits = model(p_ids, p_mask, c_ids, c_mask, n_ids, n_mask)
             loss = loss_fn(logits, labels)
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
             opt.step()
             sched.step()
-            tot_loss += float(loss) * len(idx)
+            tot_loss += float(loss.detach()) * len(idx)
         logits = _eval_logits(model, val_data, device)
         m = _print_epoch_metrics(f"epoch {epoch + 1} loss={tot_loss / len(train_rows):.3f}", val_rows,
                                  val_data["labels"], logits)
@@ -832,20 +858,48 @@ def _herb_predictor_via_snapshot(model_id, device):
 
     repo_dir = Path(snapshot_download(model_id))
     disk_mb = sum(f.stat().st_size for f in repo_dir.rglob("*") if f.is_file()) / 1e6
-    mod_file = next((repo_dir / n for n in ("modeling_herb_r.py", "modeling_kestrel.py", "modeling_herb.py")
-                     if (repo_dir / n).exists()), None)
-    if mod_file is None or not hasattr(__import__("importlib").util, "spec_from_file_location"):
-        raise RuntimeError(f"no modeling_*.py bundle loader in {model_id}")
-    spec = importlib.util.spec_from_file_location(f"formsight_{mod_file.stem}", mod_file)
-    mod = importlib.util.module_from_spec(spec)
-    _sys.modules[f"formsight_{mod_file.stem}"] = mod
-    spec.loader.exec_module(mod)
-    load_fn = getattr(mod, "load_herb_bundle_auto", None)
-    if load_fn is None:
-        raise RuntimeError(f"{mod_file.name} has no load_herb_bundle_auto")
-    sig = inspect.signature(load_fn)
-    kwargs = {"device": device} if "device" in sig.parameters else {}
-    model, tok, cfg = load_fn(repo_dir, **kwargs)
+
+    def _load_bundle(from_dir: Path):
+        mod_file = next((from_dir / n for n in ("modeling_herb_r.py", "modeling_kestrel.py", "modeling_herb.py")
+                         if (from_dir / n).exists()), None)
+        if mod_file is None or not hasattr(__import__("importlib").util, "spec_from_file_location"):
+            raise RuntimeError(f"no modeling_*.py bundle loader in {model_id}")
+        spec = importlib.util.spec_from_file_location(f"formsight_{mod_file.stem}", mod_file)
+        mod = importlib.util.module_from_spec(spec)
+        _sys.modules[f"formsight_{mod_file.stem}"] = mod
+        spec.loader.exec_module(mod)
+        load_fn = getattr(mod, "load_herb_bundle_auto", None)
+        if load_fn is None:
+            raise RuntimeError(f"{mod_file.name} has no load_herb_bundle_auto")
+        sig = inspect.signature(load_fn)
+        kwargs = {"device": device} if "device" in sig.parameters else {}
+        return load_fn(from_dir, **kwargs), mod_file.name
+
+    try:
+        (model, tok, cfg), mod_name = _load_bundle(repo_dir)
+        patched = False
+    except Exception as first_err:
+        # Known transformers<5 quirk: herb-* tokenizer_config.json ships
+        # extra_special_tokens as a LIST, but transformers 4.x expects a dict
+        # (AttributeError: 'list' object has no attribute 'keys' inside
+        # AutoTokenizer.from_pretrained). Copy the snapshot to a writable temp
+        # dir, convert list->dict in tokenizer_config.json, and retry once.
+        import tempfile
+
+        tmp_dir = Path(tempfile.mkdtemp(prefix="formsight_herb_"))
+        shutil.copytree(repo_dir, tmp_dir, dirs_exist_ok=True)
+        tok_cfg = tmp_dir / "tokenizer_config.json"
+        if tok_cfg.exists():
+            cfg_json = json.loads(tok_cfg.read_text(encoding="utf-8"))
+            extra = cfg_json.get("extra_special_tokens")
+            if isinstance(extra, list):
+                cfg_json["extra_special_tokens"] = {t: t for t in extra}
+                tok_cfg.write_text(json.dumps(cfg_json), encoding="utf-8")
+        try:
+            (model, tok, cfg), mod_name = _load_bundle(tmp_dir)
+            patched = True
+        except Exception:
+            raise first_err
     predict = getattr(model, "predict", None) or getattr(model, "decide", None) or getattr(model, "forward", None)
     if predict is None:
         raise RuntimeError("loaded Herb model exposes no predict/decide/forward")
@@ -876,7 +930,8 @@ def _herb_predictor_via_snapshot(model_id, device):
         label = extract_choice_label(answers)
         return label if label in candidate_keys else None
 
-    return predict_fn, {"disk_mb": disk_mb, "loader": f"snapshot:{mod_file.name}.load_herb_bundle_auto"}
+    return predict_fn, {"disk_mb": disk_mb,
+                        "loader": f"snapshot:{mod_name}.load_herb_bundle_auto" + ("+tokenizer_config_patch_retry" if patched else "")}
 
 
 def _herb_predictor_via_pipeline(model_id, device):
@@ -1136,7 +1191,7 @@ def main():
 
     set_seed()
     device = "cuda" if torch.cuda.is_available() else "cpu"
-    dtype_note = "fp16-autocast" if device == "cuda" else "fp32"
+    dtype_note = "fp32 (small model; FP32 is stable on T4 and fast enough at this size)"
     print("=" * 72)
     print(f"FormSight training | SMOKE={SMOKE_TEST} freeze_encoder={FREEZE_ENCODER} "
           f"herb={RUN_HERB_BENCHMARK} llm_ablation={RUN_LLM_ABLATION}")
@@ -1189,13 +1244,24 @@ def main():
     model, embed_model, head_model = make_models(encoder, len(CANONICAL_KEYS), device)
 
     t0 = time.perf_counter()
-    if FREEZE_ENCODER:
-        epochs = int(os.environ.get("EPOCHS", "25"))
-        model, best_f1 = train_head_frozen(model, train_rows, val_rows, tokenizer, device, epochs=epochs)
-    else:
-        epochs = int(os.environ.get("EPOCHS", "6"))
-        model, best_f1 = train_end_to_end(model, train_rows, val_rows, tokenizer, device,
-                                          epochs=epochs, lr=float(os.environ.get("LR", "2e-5")))
+    # Two-phase training: (A) frozen-encoder head training on cached embeddings
+    # (fast, converges the randomly-initialised head), then (B) end-to-end
+    # fine-tuning with per-group LRs, keeping the Phase-A snapshot if Phase B
+    # never beats it on validation macro-F1. FREEZE=1 (quick smoke) skips B.
+    import copy as _copy
+
+    head_epochs = int(os.environ.get("HEAD_EPOCHS", "25" if SMOKE_TEST else "30"))
+    model, best_f1 = train_head_frozen(model, train_rows, val_rows, tokenizer, device, epochs=head_epochs)
+    print(f"[phase-A] frozen-head done best val macroF1={best_f1:.4f}")
+    if not FREEZE_ENCODER:
+        init_state = {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+        e2e_epochs = int(os.environ.get("EPOCHS", "2" if SMOKE_TEST else "4"))
+        model, best_f1 = train_end_to_end(
+            model, train_rows, val_rows, tokenizer, device, epochs=e2e_epochs,
+            enc_lr=float(os.environ.get("ENC_LR", "2e-5")),
+            head_lr=float(os.environ.get("HEAD_LR", "2e-4")),
+            init_best_f1=best_f1, init_best_state=init_state)
+        print(f"[phase-B] end-to-end done best val macroF1={best_f1:.4f}")
     print(f"[train] done in {time.perf_counter() - t0:.1f}s best val macroF1={best_f1:.4f}")
 
     val_data = tokenize_rows(val_rows, tokenizer)
