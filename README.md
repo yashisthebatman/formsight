@@ -10,21 +10,21 @@ injected with framework-safe native setters. Zero servers. Zero auto-submit.
 ```mermaid
 flowchart LR
     subgraph Page["Host page (untrusted)"]
-        DOM[DOM + Shadow DOM + same-origin iframes]
+        DOM["DOM + Shadow DOM + same-origin iframes"]
     end
     subgraph Ext["FormSight extension (all local)"]
-        EX[Extractor<br/>hidden/sensitive/honeypot skip]
-        CTX[Triple context<br/>prev | cur | next]
-        ENG[MiniLM INT8 WASM<br/>offscreen document]
-        HEU[Heuristic baseline<br/>compare mode]
-        VAULT[AES-256-GCM vault<br/>PBKDF2 250k, auto-lock]
-        INJ[Native-setter injector<br/>React/Vue/Angular safe]
-        OV[Shadow-DOM overlay<br/>green ≥80% · amber 50-79%]
+        EX["Extractor<br/>hidden/sensitive/honeypot skip"]
+        CTX["Triple context<br/>prev / cur / next"]
+        ENG["MiniLM INT8 WASM<br/>offscreen document"]
+        HEU["Heuristic baseline<br/>compare mode"]
+        VAULT["Encrypted local vault<br/>PBKDF2 250k, auto-lock"]
+        INJ["Native-setter injector<br/>React/Vue/Angular safe"]
+        OV["Shadow-DOM overlay<br/>green / amber badges"]
     end
     DOM --> EX --> CTX --> ENG
-    CTX -.compare.-> HEU
-    ENG -->|canonical_key + confidence only| INJ
-    VAULT -->|values, on-device only| INJ
+    CTX -. compare .-> HEU
+    ENG -->|"canonical_key + confidence only"| INJ
+    VAULT -->|"values, on-device only"| INJ
     INJ --> DOM
     INJ --> OV
 ```
