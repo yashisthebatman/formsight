@@ -9,26 +9,25 @@
     11
   ],
   "hidden_size": 384,
-  "vocab_size_pruned": 1213,
+  "vocab_size_pruned": 1459,
   "num_classes": 68,
-  "temperature": 0.855689,
+  "temperature": 0.534333,
   "checksums_sha256": {
-    "embed_int8.onnx": "28927e9545b7b59a258b3776c65fac7bf1f3597ea48f612e299ed373b0d54980",
-    "head_int8.onnx": "c4f78a5ab570db7ba30da6e9b879648969c22c4423a0f064813a40678fc99022",
-    "tokenizer.json": "626c79d3b7790ea019832362b77c5116f08b8a21a925461d8ed2871d7ee2db37",
-    "label_map.json": "fb88aa9594dc803e9a9464b222f0545b107561ee8934d4014ab76553a4187652"
+    "embed_int8.onnx": "a248e5cba9c6aa4a1aaa0a62a1a7134afc05738c4ac5beffe851fc86099adc17",
+    "head_int8.onnx": "ac1534340b61bcf900bfda2eda7a2eb628a37abd1041fb4e7c2798464724759b",
+    "tokenizer.json": "723bc78917b53ebee9643985cb45730e5a213f20046db0366085442460677747",
+    "label_map.json": "7915c8951610075372d1f959ee23810002ac4dd64798aed857071e8744c7ab54"
   },
-  "int8_size_mb": 24.66,
-  "int8_median_ms_per_field_cpu": 26.83,
-  "smoke_test": true,
+  "int8_size_mb": 19.46,
+  "int8_median_ms_per_field_cpu": 27.4,
+  "smoke_test": false,
   "freeze_encoder": false,
-  "herb_benchmark_status": "skipped",
+  "herb_benchmark_status": "ok",
   "quantization": {
-    "embed_variant": "mixed_excl_0_1_2",
+    "embed_variant": "mixed_excl_0_3",
     "embed_excluded_layers": [
       0,
-      1,
-      2
+      3
     ],
     "head_variant": "pc_rr",
     "candidates": [
@@ -36,15 +35,15 @@
         "embed": "full_int8",
         "exclude_layers": [],
         "head": "pc_rr",
-        "size_mb": 8.82,
-        "selection_top1_agreement": 0.991
+        "size_mb": 8.89,
+        "selection_top1_agreement": 0.999
       },
       {
         "embed": "full_int8",
         "exclude_layers": [],
         "head": "pc_only",
-        "size_mb": 8.82,
-        "selection_top1_agreement": 0.991
+        "size_mb": 8.89,
+        "selection_top1_agreement": 0.999
       },
       {
         "embed": "mixed_excl_0_1_2",
@@ -54,8 +53,8 @@
           2
         ],
         "head": "pc_rr",
-        "size_mb": 24.66,
-        "selection_top1_agreement": 0.996
+        "size_mb": 24.74,
+        "selection_top1_agreement": 1.0
       },
       {
         "embed": "mixed_excl_0_1_2",
@@ -65,8 +64,8 @@
           2
         ],
         "head": "pc_only",
-        "size_mb": 24.66,
-        "selection_top1_agreement": 0.995
+        "size_mb": 24.74,
+        "selection_top1_agreement": 1.0
       },
       {
         "embed": "mixed_excl_1_2_3",
@@ -76,8 +75,8 @@
           3
         ],
         "head": "pc_rr",
-        "size_mb": 24.66,
-        "selection_top1_agreement": 0.993
+        "size_mb": 24.74,
+        "selection_top1_agreement": 1.0
       },
       {
         "embed": "mixed_excl_1_2_3",
@@ -87,8 +86,8 @@
           3
         ],
         "head": "pc_only",
-        "size_mb": 24.66,
-        "selection_top1_agreement": 0.993
+        "size_mb": 24.74,
+        "selection_top1_agreement": 1.0
       },
       {
         "embed": "mixed_excl_0_3",
@@ -97,8 +96,8 @@
           3
         ],
         "head": "pc_rr",
-        "size_mb": 19.38,
-        "selection_top1_agreement": 0.992
+        "size_mb": 19.46,
+        "selection_top1_agreement": 1.0
       },
       {
         "embed": "mixed_excl_0_3",
@@ -107,14 +106,14 @@
           3
         ],
         "head": "pc_only",
-        "size_mb": 19.38,
-        "selection_top1_agreement": 0.992
+        "size_mb": 19.46,
+        "selection_top1_agreement": 1.0
       }
     ]
   },
   "licenses": {
     "minilm_base": "Apache-2.0",
-    "herb_r_150m": "recorded dynamically in benchmark_results.json",
+    "herb_r_150m": "apache-2.0",
     "lfm2_5_350m_optional": "LFM Open License v1.0 (lfm1.0) - see README",
     "inspiration": "Firefox-AI/form-autofill & Mozilla/form-autofill-embed triple-encoder design (own clean weights/head, no copied weights)"
   }

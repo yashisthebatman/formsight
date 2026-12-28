@@ -138,20 +138,28 @@ Held-out test results. *Smoke* = local CPU smoke training (two-phase,
 | MiniLM pruned INT8 (smoke test, n=228) | **0.952** | **0.955** | **0.947** | 1.00 / 0.93 | 24.7 MB mixed* | ~27 ms (CPU ORT) |
 | MiniLM pruned INT8 (benchmarks seed, n=500) | **0.958** | **0.933** | — | 0.99 / 0.90 | 24.7 MB mixed* | ~27–32 ms (CPU ORT) |
 | Heuristic baseline (benchmarks seed, n=500) | 0.752 | 0.683 | — | 0.60 / 0.92 | 0 MB | <0.1 ms |
-| Zero-shot Herb-R 150M (Kaggle, shortlist K=10) | _pending Kaggle run_† | — | — | — | 634 MB | T4 GPU |
-| **MiniLM pruned INT8 (full Kaggle)** | _pending_ | _pending_ | _pending_ | _pending_ | _pending_ | _pending_ |
+| Zero-shot Herb-R 150M (Kaggle, shortlist K=10, n=400) | 0.545 | 0.484 | 0.130 | 0.33 / 0.95 | 634 MB | 60 ms (T4, eager) |
+| **MiniLM pruned INT8 (full Kaggle, n=832)** | **0.996** | **0.992** | **1.000** | **1.00 / 1.00** | **19.5 MB mixed‡** | ~40 ms (local CPU ORT) |
+
+‡ Full Kaggle run (T4, 7,200 rows, two-phase training): chosen variant
+`mixed_excl_0_3` + pc_rr head, FP32↔INT8 top-1 agreement **100%**, accuracy
+drop **0.0pt**, cosine 0.9991 on the full 832-row test split. Herb-R
+full-schema (n=50): 0.600 accuracy; option-order permutation flip rate 8%.
+Full raw results: `benchmarks/full_kaggle_results.json` (plots in the
+Kaggle `formsight_artifacts.zip`).
 
 \* Smoke11 selected a mixed-precision INT8 variant (last layer INT8, rest FP32)
 for maximum FP32↔INT8 agreement (99.6% on 500 held-out rows, 0.0pt accuracy
 drop, cosine 0.9997). A previous run with the full-INT8 variant measured
 8.81 MB at ≥99% selection agreement — the trainer picks per-run by validation
 agreement and asserts total INT8 < 30 MB either way.
-† The Herb loader path (dynamic license/revision inspection, snapshot bundle
+The Herb loader path (dynamic license/revision inspection, snapshot bundle
 load, choice-question predict, shortlist/full/permutation protocols) was
 additionally verified locally against the real `ericlewis/herb-r-150m` on CPU
-(3-row probe, all protocols ran); the 400-row GPU numbers come from the Kaggle
-run. Smoke numbers are from local CPU smoke training (frozen-head warmup +
-3 end-to-end epochs, 2,200-row cap), **not** the full 7,200-row Kaggle training.
+(3-row probe, all protocols ran) before the Kaggle run. Smoke numbers are
+from local CPU smoke training (frozen-head warmup + 3 end-to-end epochs,
+2,200-row cap); the committed `extension/public/models/` artifacts are the
+**full Kaggle run** weights above.
 
 The trainer asserts INT8 accuracy drop ≤ 0.01 vs PyTorch and total INT8 size
 < 30 MB; `ml/export_parity_check.py` is the hard FP32↔INT8 parity release gate.

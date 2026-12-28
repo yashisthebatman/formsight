@@ -1,0 +1,148 @@
+{
+  "minilm_int8": {
+    "overall": {
+      "accuracy": 0.9964,
+      "macro_f1": 0.9922,
+      "n": 832,
+      "unknown_precision": 1.0,
+      "unknown_recall": 1.0,
+      "ece": 0.0029
+    },
+    "attribute_stripped": {
+      "accuracy": 0.9911,
+      "macro_f1": 0.9755,
+      "n": 338,
+      "unknown_precision": 0.0,
+      "unknown_recall": 0.0
+    },
+    "neighbor_disambiguation": {
+      "accuracy": 1.0,
+      "macro_f1": 1.0,
+      "n": 105,
+      "unknown_precision": 0.0,
+      "unknown_recall": 0.0
+    }
+  },
+  "heuristic": {
+    "overall": {
+      "accuracy": 0.7428,
+      "macro_f1": 0.6952,
+      "n": 832,
+      "unknown_precision": 0.5637,
+      "unknown_recall": 0.8957
+    },
+    "attribute_stripped": {
+      "accuracy": 0.6568,
+      "macro_f1": 0.6613,
+      "n": 338,
+      "unknown_precision": 0.0,
+      "unknown_recall": 0.0
+    },
+    "neighbor_disambiguation": {
+      "accuracy": 0.2,
+      "macro_f1": 0.1515,
+      "n": 105,
+      "unknown_precision": 0.0,
+      "unknown_recall": 0.0
+    }
+  },
+  "herb_zero_shot": {
+    "status": "ok",
+    "model_id": "ericlewis/herb-r-150m",
+    "license": "apache-2.0",
+    "revision": "d613fadaf50c4d598cf3167a6d1afd9020810023",
+    "config": {
+      "architectures": [
+        "UltrabertModel"
+      ],
+      "model_type": "ultrabert"
+    },
+    "loader": {
+      "disk_mb": 634.076971,
+      "loader": "snapshot:modeling_herb_r.py.load_herb_bundle_auto",
+      "strategy": "snapshot"
+    },
+    "disk_mb": 634.076971,
+    "n_evaluated": 400,
+    "shortlist_k10": {
+      "overall": {
+        "accuracy": 0.545,
+        "macro_f1": 0.4839,
+        "n": 400,
+        "unknown_precision": 0.3319,
+        "unknown_recall": 0.9494
+      },
+      "attribute_stripped": {
+        "accuracy": 0.4634,
+        "macro_f1": 0.4857,
+        "n": 164,
+        "unknown_precision": 0.0,
+        "unknown_recall": 0.0
+      },
+      "neighbor_disambiguation": {
+        "accuracy": 0.1304,
+        "macro_f1": 0.1353,
+        "n": 46,
+        "unknown_precision": 0.0,
+        "unknown_recall": 0.0
+      }
+    },
+    "full_schema_n50": {
+      "accuracy": 0.6,
+      "macro_f1": 0.4823,
+      "n": 50,
+      "unknown_precision": 0.3478,
+      "unknown_recall": 0.8
+    },
+    "permutation_flip_rate_50": 0.08,
+    "median_latency_ms": 60.233,
+    "attempts": [
+      {
+        "model_id": "ericlewis/herb-r-150m",
+        "stage": "inspect",
+        "license": "apache-2.0",
+        "revision": "d613fadaf50c4d598cf3167a6d1afd9020810023"
+      },
+      {
+        "model_id": "ericlewis/herb-r-150m",
+        "stage": "loaded",
+        "disk_mb": 634.076971,
+        "loader": "snapshot:modeling_herb_r.py.load_herb_bundle_auto",
+        "strategy": "snapshot"
+      }
+    ]
+  },
+  "llm_ablation": {
+    "status": "skipped",
+    "reason": "RUN_LLM_ABLATION=False (optional escalation lane, off by default)"
+  },
+  "parity": {
+    "torch_accuracy": 0.9964,
+    "fp32_accuracy": 0.9964,
+    "int8_accuracy": 0.9964,
+    "int8_accuracy_drop_vs_torch": 0.0,
+    "fp32_vs_int8_top1_agreement": 1.0,
+    "torch_vs_int8_top1_agreement": 1.0,
+    "fp32_vs_int8_max_abs_logit_diff": 1.5981507301330566,
+    "fp32_vs_int8_mean_cosine": 0.99909
+  },
+  "comparison": [
+    {
+      "name": "Heuristic regex",
+      "accuracy": 0.7428,
+      "size_mb": 0.0
+    },
+    {
+      "name": "MiniLM pruned INT8 (ours)",
+      "accuracy": 0.9964,
+      "size_mb": 19.456989
+    },
+    {
+      "name": "Zero-shot herb-r-150m",
+      "accuracy": 0.545,
+      "size_mb": 634.076971
+    }
+  ],
+  "smoke_test": false,
+  "n_test": 832
+}

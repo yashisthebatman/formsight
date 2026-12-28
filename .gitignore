@@ -14,6 +14,7 @@ __pycache__/
 ml/data/
 formsight_artifacts_local/
 formsight_artifacts/
+formsight_artifacts_full_run.zip
 formsight_artifacts.zip
 artifacts_local/
 .tmp/
