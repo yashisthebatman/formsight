@@ -646,15 +646,26 @@ def export_onnx(model, embed_model, head_model, out_dir, device, eval_rows=None,
     embed_model.cpu(); head_model.cpu()
     dummy_ids = torch.zeros((2, 8), dtype=torch.long)
     dummy_mask = torch.ones((2, 8), dtype=torch.long)
-    torch.onnx.export(
-        embed_model, (dummy_ids, dummy_mask), str(out / "embed_fp32.onnx"),
+
+    def _export(mod, args, path, **kwargs):
+        # dynamo=False forces the legacy TorchScript exporter. Torch >= 2.11
+        # (Kaggle) defaults to the dynamo exporter, which hard-requires the
+        # `onnxscript` package (ModuleNotFoundError: onnxscript) — the legacy
+        # exporter produces identical graphs here and needs no extra dep.
+        try:
+            torch.onnx.export(mod, args, str(path), dynamo=False, **kwargs)
+        except TypeError:
+            torch.onnx.export(mod, args, str(path), **kwargs)
+
+    _export(
+        embed_model, (dummy_ids, dummy_mask), out / "embed_fp32.onnx",
         input_names=["input_ids", "attention_mask"], output_names=["embedding"],
         dynamic_axes={"input_ids": {0: "batch", 1: "seq"}, "attention_mask": {0: "batch", 1: "seq"},
                       "embedding": {0: "batch"}},
         opset_version=17, do_constant_folding=True)
-    torch.onnx.export(
+    _export(
         head_model, (torch.zeros((2, 1920), dtype=torch.float32),),
-        str(out / "head_fp32.onnx"), input_names=["fused"], output_names=["logits"],
+        out / "head_fp32.onnx", input_names=["fused"], output_names=["logits"],
         dynamic_axes={"fused": {0: "batch"}, "logits": {0: "batch"}},
         opset_version=17, do_constant_folding=True)
     for name in ("embed", "head"):
