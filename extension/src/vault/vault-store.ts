@@ -154,6 +154,12 @@ export class VaultStore {
     this.armAutoLock();
   }
 
+  /** Erase the stored vault entirely (used by "start over" after confirmation). */
+  async wipe(): Promise<void> {
+    await this.storage.remove(STORAGE_KEY);
+    this.lock();
+  }
+
   lock(): void {
     this.profiles = null;
     this.passphrase = null;
@@ -219,6 +225,15 @@ export class VaultStore {
 
   async loadDemoProfile(): Promise<VaultProfile> {
     return this.upsertProfile(DEMO_PROFILE.name, { ...DEMO_PROFILE.values }, DEMO_PROFILE.id);
+  }
+
+  /** Re-encrypt the vault under a new passphrase (profiles are in memory). */
+  async changePassphrase(newPassphrase: string): Promise<void> {
+    if (newPassphrase.length < 8) throw new Error('Passphrase must be at least 8 characters');
+    this.requireUnlocked();
+    this.passphrase = newPassphrase;
+    await this.persist();
+    this.touch();
   }
 
   async exportEncrypted(): Promise<EncryptedBlob> {

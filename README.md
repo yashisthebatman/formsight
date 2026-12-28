@@ -110,9 +110,14 @@ npm run build            # copies schema + models, typechecks, builds MV3 dist/
 ```
 
 Chrome/Edge → `chrome://extensions` → enable **Developer mode** →
-**Load unpacked** → select `extension/dist`. Click the FormSight icon,
-set a vault passphrase, hit **Load synthetic demo profile**, open any form
-page and press **Fill this page**.
+**Load unpacked** → select `extension/dist`. Click the FormSight icon and
+(**first run**) fill in your profile — name, email, phone, address to start,
+with expandable sections for education, work and links — then optionally
+protect it with a password. After that, whenever a page contains a form the
+toolbar icon shows a count badge; open the popup, tap **Review & fill**,
+check the preview list, and confirm. Everything technical (matching style,
+overwriting answers, sensitive ID fields, backup/restore, a sample profile)
+lives in **Settings**.
 
 ### 3. Develop / test
 

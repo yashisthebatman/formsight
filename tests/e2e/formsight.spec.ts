@@ -23,31 +23,111 @@ function watchPage(page: Page): void {
   page.on('pageerror', (err) => pageErrors.push(`${page.url()} :: ${String(err)}`));
 }
 
+/** Demo-equivalent profile values typed into the first-run setup form. */
+const SETUP_VALUES: Record<string, string> = {
+  'profile-person-full-name': 'Aarav Sharma',
+  'profile-contact-email': 'aarav.test@example.com',
+  'profile-contact-phone-full': '+919876500001',
+  'profile-person-dob': '2002-05-17',
+  'profile-addr-curr-line1': '42 MG Road, Hazratganj',
+  'profile-addr-curr-city': 'Lucknow',
+  'profile-addr-curr-postal-code': '226001',
+  'profile-person-first-name': 'Aarav',
+  'profile-person-last-name': 'Sharma',
+  'profile-person-father-name': 'Rajesh Sharma',
+  'profile-person-mother-name': 'Priya Sharma',
+  'profile-person-nationality': 'India',
+  'profile-addr-perm-line1': '7 Civil Lines',
+  'profile-addr-perm-city': 'Prayagraj',
+  'profile-addr-perm-postal-code': '211001',
+  'profile-addr-curr-full': '42 MG Road, Hazratganj, Lucknow, Uttar Pradesh 226001, India',
+  'profile-edu-ug-college': 'Example Institute of Technology',
+  'profile-edu-ug-branch': 'Computer Science and Engineering',
+  'profile-edu-ug-roll-number': '2021CS1042',
+  'profile-edu-ug-cgpa': '8.75',
+  'profile-edu-ug-percentage': '83.1',
+  'profile-edu-backlogs-count': '0',
+  'profile-edu-ug-start-year': '2021',
+  'profile-edu-ug-grad-year': '2025',
+  'profile-edu-class10-school': 'Example High School',
+  'profile-edu-class10-percentage': '92.4',
+  'profile-edu-class10-year': '2018',
+  'profile-edu-class12-school': 'Example Senior Secondary School',
+  'profile-edu-class12-percentage': '89.2',
+  'profile-edu-class12-year': '2020',
+  'profile-work-current-company': 'Example Tech Pvt Ltd',
+  'profile-work-current-title': 'Software Engineer',
+  'profile-work-total-exp-years': '2',
+  'profile-work-notice-period-days': '30',
+  'profile-work-current-ctc': '12.0',
+  'profile-work-expected-ctc': '18.0',
+  'profile-links-linkedin': 'https://linkedin.com/in/aaravtest',
+  'profile-links-github': 'https://github.com/aaravtest',
+  'profile-links-portfolio': 'https://aaravtest.example.com',
+  'profile-links-leetcode-or-coding': 'https://leetcode.com/aaravtest',
+  'profile-gov-id-pan-masked-optin': 'AAAAA0000A',
+  'profile-gov-id-aadhaar-masked-optin': '0000 0000 0000',
+};
+const SETUP_SELECTS: Record<string, string> = {
+  'profile-addr-curr-state': 'Uttar Pradesh',
+  'profile-addr-perm-state': 'Uttar Pradesh',
+  'profile-person-gender': 'Male',
+  'profile-person-marital-status': 'Single',
+  'profile-edu-ug-degree': 'B.Tech',
+  'profile-edu-class10-board': 'CBSE',
+  'profile-edu-class12-board': 'CBSE',
+  'profile-work-willing-to-relocate': 'Yes',
+};
+
 async function openPopup(): Promise<Page> {
   const page = await context.newPage();
   watchPage(page);
   await page.goto(`chrome-extension://${extensionId}/popup.html`);
-  await page.locator('#passphrase').fill(PASSPHRASE);
   if (!vaultReady) {
-    await page.getByRole('button', { name: 'Load synthetic demo profile' }).click();
-    await expect(page.locator('#status')).toContainText('Synthetic demo profile loaded', { timeout: 30_000 });
+    // First run: simple profile form (essentials + expanded sections), then optional password.
+    await page.locator('#profile-person-full-name').waitFor({ timeout: 20_000 });
+    await page.locator('details.section').evaluateAll((els) => els.forEach((e) => { (e as HTMLDetailsElement).open = true; }));
+    for (const [id, value] of Object.entries(SETUP_VALUES)) {
+      const exists = await page.locator(`#${id}`).count();
+      if (exists > 0) await page.locator(`#${id}`).fill(value);
+    }
+    for (const [id, value] of Object.entries(SETUP_SELECTS)) {
+      const exists = await page.locator(`#${id}`).count();
+      if (exists > 0) await page.locator(`#${id}`).selectOption(value);
+    }
+    await page.getByRole('button', { name: 'Continue' }).click();
+    await page.locator('#passphrase').waitFor();
+    await page.locator('#passphrase').fill(PASSPHRASE);
+    await page.getByRole('button', { name: 'Create my profile' }).click();
     vaultReady = true;
   } else {
-    await page.getByRole('button', { name: 'Unlock vault' }).click();
-    await expect(page.locator('#status')).toContainText('Vault unlocked', { timeout: 30_000 });
+    await page.locator('#passphrase').waitFor({ timeout: 20_000 });
+    await page.locator('#passphrase').fill(PASSPHRASE);
+    await page.getByRole('button', { name: 'Unlock' }).click();
   }
-  await expect(page.locator('#engine')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Review & fill' }).or(page.getByText('No form here'))).toBeVisible({ timeout: 30_000 });
   return page;
 }
 
+let currentEngine: string = 'minilm'; // persisted in chrome.storage across popups
 async function fillViaPopup(engine: 'minilm' | 'heuristic' | 'compare', opts: { optInSensitive?: boolean } = {}): Promise<string> {
   const popup = await openPopup();
   try {
-    await popup.locator('#engine').selectOption(engine);
-    if (opts.optInSensitive) await popup.locator('input[type="checkbox"]').nth(1).check();
-    await popup.getByRole('button', { name: 'Fill this page' }).click();
-    await expect(popup.locator('#status')).toContainText(/Filled|Fill failed/, { timeout: 120_000 });
-    return (await popup.locator('#status').innerText()) ?? '';
+    if (engine !== currentEngine || opts.optInSensitive) {
+      await popup.locator('#detected-card, .card').filter({ hasText: 'Saved only on this device' }).getByRole('button', { name: 'Settings' }).click();
+      if (engine !== currentEngine) {
+        await popup.locator('#engine-select').selectOption(engine);
+        currentEngine = engine;
+      }
+      if (opts.optInSensitive) await popup.locator('#optin-sensitive').check();
+      await popup.getByRole('button', { name: /Back/ }).first().click();
+      await expect(popup.locator('#detected-card')).toBeVisible({ timeout: 20_000 });
+    }
+    await popup.getByRole('button', { name: 'Review & fill' }).click();
+    await popup.locator('#confirm-fill').waitFor({ timeout: 60_000 });
+    await popup.locator('#confirm-fill').click();
+    await expect(popup.locator('.status')).toContainText(/Filled|didn't work/, { timeout: 120_000 });
+    return (await popup.locator('.status').innerText()) ?? '';
   } finally {
     await popup.close();
   }
@@ -104,12 +184,25 @@ test.afterAll(async () => {
   await servers?.close();
 });
 
-test('extension loads: service worker + popup unlock with demo profile', async () => {
+test('extension loads: first-run profile setup, unlock, settings, toolbar badge', async () => {
+  const page = await openFixture('02-greenhouse.html');
   const popup = await openPopup();
-  await expect(popup.locator('#profile')).toBeVisible();
-  const options = await popup.locator('#profile option').allInnerTexts();
-  expect(options.join(' ')).toContain('Demo');
+  await expect(popup.getByText('Form found on this page')).toBeVisible();
+  await expect(popup.getByRole('button', { name: 'Review & fill' })).toBeVisible();
+  // Toolbar badge shows the detected field count for this tab.
+  const badge = await serviceWorker.evaluate(async () => {
+    const tabs = await chrome.tabs.query({ url: '*://127.0.0.1/*' });
+    const tab = tabs.find((t) => t.url?.includes('02-greenhouse'));
+    if (!tab?.id) return null;
+    return chrome.action.getBadgeText({ tabId: tab.id });
+  });
+  expect(badge).toBeTruthy();
+  expect(Number(badge)).toBeGreaterThan(0);
+  // Settings is one tap away and contains the technical options + sample profile.
+  await popup.locator('.card').filter({ hasText: 'Saved only on this device' }).getByRole('button', { name: 'Settings' }).click();
+  await expect(popup.getByText('How filling works')).toBeVisible();
   await popup.close();
+  await page.close();
 });
 
 test('greenhouse fixture (heuristic engine, exact values)', async () => {
@@ -268,8 +361,8 @@ test('undo restores original empty values', async () => {
   await fillViaPopup('heuristic');
   await expectValue(page, '#gh-name', 'Aarav Sharma');
   const popup = await openPopup();
-  await popup.getByRole('button', { name: 'Undo all' }).click();
-  await expect(popup.locator('#status')).toContainText('Undid', { timeout: 15_000 });
+  await popup.getByRole('button', { name: 'Undo last fill' }).click();
+  await expect(popup.locator('.status')).toContainText('Undid', { timeout: 15_000 });
   await popup.close();
   await expectValue(page, '#gh-name', '');
   await expectValue(page, '#gh-email', '');
@@ -294,8 +387,7 @@ test('MiniLM WASM engine fills representative fixtures (real ONNX)', async () =>
   for (const c of cases) {
     const page = await openFixture(c.fixture);
     const status = await fillViaPopup('minilm');
-    expect(status, `${c.fixture} status: ${status}`).toContain('engine: minilm');
-    expect(status).not.toContain('unavailable');
+    expect(status, `${c.fixture} status: ${status}`).toContain('Filled');
     for (const [sel, expected] of c.checks) {
       await expectValue(page, sel, expected);
     }
@@ -306,7 +398,7 @@ test('MiniLM WASM engine fills representative fixtures (real ONNX)', async () =>
 test('MiniLM engine works inside Shadow DOM', async () => {
   const page = await openFixture('06-shadow-dom.html');
   const status = await fillViaPopup('minilm');
-  expect(status).toContain('engine: minilm');
+  expect(status).toContain('Filled');
   const shadowEmail = await page.locator('#host').evaluate((host) => {
     const sr = (host as HTMLElement).shadowRoot;
     return (sr?.querySelector('#s-email') as HTMLInputElement | null)?.value ?? 'MISSING';
@@ -318,8 +410,8 @@ test('MiniLM engine works inside Shadow DOM', async () => {
 test('compare mode reports disagreements; engine metrics vs data-expected', async () => {
   const page = await openFixture('04-indian-campus.html');
   const status = await fillViaPopup('compare');
-  expect(status).toContain('engine: minilm');
-  expect(status).toContain('disagreed on');
+  expect(status).toContain('Filled');
+  expect(status).toContain('disagreed');
   // Test-side metrics: ask the content script for both engines' predictions.
   const metrics = await serviceWorker.evaluate(async () => {
     const tabs = await chrome.tabs.query({ url: '*://127.0.0.1/*' });

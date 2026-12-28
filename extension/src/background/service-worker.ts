@@ -57,7 +57,16 @@ async function targetTabId(explicit?: number): Promise<number | undefined> {
 }
 
 chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
-  const msg = message as { type?: string; triples?: unknown; tabId?: number; payload?: unknown; engine?: string };
+  const msg = message as { type?: string; triples?: unknown; tabId?: number; payload?: unknown; engine?: string; count?: number };
+  if (msg.type === 'FORMSIGHT_FORM_DETECTED') {
+    const tabId = _sender.tab?.id;
+    if (tabId !== undefined && chrome.action?.setBadgeText) {
+      const label = !msg.count ? '' : msg.count > 9 ? '9+' : String(msg.count);
+      chrome.action.setBadgeText({ tabId, text: label }).catch(() => undefined);
+      chrome.action.setBadgeBackgroundColor({ tabId, color: '#4f46e5' }).catch(() => undefined);
+    }
+    return false;
+  }
   if (msg.type === 'FORMSIGHT_PREDICT') {
     (async () => {
       try {
@@ -66,6 +75,19 @@ chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
         sendResponse(res ?? { ok: false, error: 'offscreen did not respond' });
       } catch (e) {
         sendResponse({ ok: false, error: String(e) });
+      }
+    })();
+    return true;
+  }
+  if (msg.type === 'FORMSIGHT_RELAY_TAB') {
+    (async () => {
+      try {
+        const tabId = await targetTabId(msg.tabId);
+        if (tabId === undefined) { sendResponse({ error: 'No target tab found' }); return; }
+        const res = await chrome.tabs.sendMessage(tabId, (msg as { message?: unknown }).message);
+        sendResponse(res ?? {});
+      } catch (e) {
+        sendResponse({ error: String(e) });
       }
     })();
     return true;

@@ -67,6 +67,17 @@ describe('VaultStore', () => {
     expect(() => store.getProfile(DEMO_PROFILE.id)).toThrow(/locked/i);
   });
 
+  it('changePassphrase re-encrypts (old password stops working)', async () => {
+    const store = new VaultStore(new MemoryStorage());
+    await store.create(PASS);
+    await store.upsertProfile('P', { 'contact.email': 'x@example.com' });
+    await store.changePassphrase('brand new passphrase 42');
+    store.lock();
+    await expect(store.unlock(PASS)).rejects.toThrow();
+    await store.unlock('brand new passphrase 42');
+    expect(store.listProfiles()).toHaveLength(1);
+  });
+
   it('demo profile is synthetic and complete', async () => {
     const store = new VaultStore(new MemoryStorage());
     await store.create(PASS);
