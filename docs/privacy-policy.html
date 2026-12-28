@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FormSight Privacy Policy</title>
+<style>
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;max-width:760px;margin:40px auto;padding:0 20px;color:#141827;line-height:1.65;background:#f8f9fc}
+  h1{font-size:28px} h2{margin-top:28px;font-size:18px}
+  .card{background:#fff;border:1px solid #e6e8f0;border-radius:14px;padding:24px 28px;box-shadow:0 2px 12px rgba(20,24,39,.05)}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>FormSight Privacy Policy</h1>
+<p><em>Effective: December 28, 2026</em></p>
+
+<p>FormSight is a browser extension that fills web forms with details from a profile <strong>you</strong> create. It is built privacy-first: your data never leaves your device.</p>
+
+<h2>What data FormSight handles</h2>
+<p>Only data <strong>you choose to enter</strong> into your FormSight profile — for example your name, email address, phone number, postal addresses, date of birth, education and employment details, profile links, and, only if you optionally provide them, sensitive government ID numbers (PAN, Aadhaar, passport). FormSight also reads the structure of form fields on pages where you invoke it (field labels, types and hints) to decide which profile value belongs in which field.</p>
+
+<h2>Where your data is stored</h2>
+<p>Your profile is stored <strong>only on your own device</strong>, encrypted with AES-256-GCM (key derived from your password with PBKDF2), in your browser's local extension storage. This is true whether or not you set a password. FormSight has no servers, no accounts, no analytics, no advertising, and no tracking of any kind.</p>
+
+<h2>What never happens to your data</h2>
+<ul>
+<li>Your profile data is <strong>never transmitted</strong> over a network — not to us, not to any third party, not to any AI service. All matching/inference runs locally in your browser (bundled WASM model).</li>
+<li>Your data is <strong>never sold</strong> and never used for advertising, profiling, or any purpose other than filling forms you ask it to fill.</li>
+<li>The extension never submits forms on your behalf; it only fills fields.</li>
+</ul>
+
+<h2>Permissions, briefly</h2>
+<ul>
+<li><strong>Access to websites (<code>&lt;all_urls&gt;</code>):</strong> autofill must work on any form you visit. FormSight only reads a page's form fields when you invoke it (via the popup), and only writes values you approved in the preview.</li>
+<li><strong>Storage:</strong> to keep your encrypted profile and settings on your device.</li>
+<li><strong>Offscreen document:</strong> to run the local on-device model without freezing web pages.</li>
+</ul>
+
+<h2>Your control</h2>
+<p>You can edit or delete your profile at any time in Settings, export an encrypted backup, restore it, or erase everything from the extension (“Start over”). Uninstalling the extension removes its local storage.</p>
+
+<h2>Changes &amp; contact</h2>
+<p>If this policy changes, the updated version will be posted at this URL with a new effective date. Questions or requests: <a href="https://github.com/yashisthebatman/formsight/issues">github.com/yashisthebatman/formsight/issues</a>.</p>
+</div>
+</body>
+</html>
