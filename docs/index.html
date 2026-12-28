@@ -6,77 +6,238 @@
 <title>FormSight — Fill any form in one tap. Privately.</title>
 <meta name="description" content="FormSight is a free, private browser extension that fills job, campus and government forms in one tap — entirely on your device. No servers, no tracking, no auto-submit.">
 <style>
-  :root{--ink:#141827;--muted:#6b7280;--accent:#4f46e5;--accent2:#7c3aed;--line:#e6e8f0;--bg:#f7f8fc}
+  :root{
+    --ink:#0f1322; --muted:#5b6478; --accent:#4f46e5; --accent2:#7c3aed;
+    --line:#e6e8f2; --bg:#f7f8fc; --card:#fff;
+    --shadow:0 10px 34px rgba(20,24,39,.08);
+  }
   *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
   body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
-  .hero{background:linear-gradient(135deg,#4f46e5,#7c3aed 55%,#2563eb);color:#fff;text-align:center;padding:84px 24px 64px}
-  .logo{width:64px;height:64px;margin:0 auto 18px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;font-size:34px}
-  h1{font-size:44px;margin:0 0 12px;letter-spacing:-.03em}
-  .hero p{max-width:620px;margin:0 auto 28px;font-size:18px;line-height:1.55;opacity:.92}
-  .btn{display:inline-block;background:#fff;color:var(--accent);font-weight:700;font-size:16px;padding:14px 30px;border-radius:999px;text-decoration:none;box-shadow:0 10px 28px rgba(0,0,0,.25);transition:transform .12s}
+  a{color:var(--accent);text-decoration:none}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 24px}
+
+  /* ---------- nav ---------- */
+  nav{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+  .nav-in{max-width:1060px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;gap:22px}
+  .brand{display:flex;align-items:center;gap:9px;font-weight:750;font-size:17px;color:var(--ink)}
+  .brand .logo{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px}
+  .nav-links{margin-left:auto;display:flex;gap:20px;align-items:center;font-size:14px;font-weight:550}
+  .nav-links a{color:#3d4459}
+  .nav-links a:hover{color:var(--accent)}
+  .btn-nav{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff!important;padding:8px 16px;border-radius:999px;font-weight:650;box-shadow:0 4px 14px rgba(79,70,229,.35)}
+  @media(max-width:720px){.nav-links a:not(.btn-nav){display:none}}
+
+  /* ---------- hero ---------- */
+  .hero{position:relative;overflow:hidden;color:#fff;text-align:center;padding:92px 24px 70px;
+    background:linear-gradient(120deg,#3730a3,#4f46e5 35%,#7c3aed 65%,#2563eb);background-size:220% 220%;animation:grad 16s ease infinite}
+  @keyframes grad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+  .hero::after{content:"";position:absolute;inset:auto -20% -55% -20%;height:340px;border-radius:50%;background:rgba(255,255,255,.07)}
+  .chip{display:inline-block;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:650;letter-spacing:.02em;margin-bottom:20px}
+  .hero h1{font-size:54px;line-height:1.08;margin:0 0 16px;letter-spacing:-.035em;font-weight:800}
+  .hero p{max-width:640px;margin:0 auto 30px;font-size:18.5px;line-height:1.6;opacity:.93}
+  .cta-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+  .btn{display:inline-block;font-weight:700;font-size:15.5px;padding:14px 28px;border-radius:999px;transition:transform .12s, box-shadow .12s}
   .btn:hover{transform:translateY(-2px)}
-  .sub{margin-top:14px;font-size:13px;opacity:.85}
-  .wrap{max-width:1020px;margin:0 auto;padding:48px 24px}
-  h2{font-size:26px;letter-spacing:-.02em;margin:0 0 8px}
-  .lead{color:var(--muted);font-size:16px;line-height:1.6;max-width:640px}
-  .shots{display:grid;grid-template-columns:1fr 1.6fr;gap:22px;margin:28px 0 8px}
-  .shots figure{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;box-shadow:0 6px 24px rgba(20,24,39,.07)}
-  .shots img{width:100%;height:auto;border-radius:10px;display:block}
-  .shots figcaption{font-size:13px;color:var(--muted);text-align:center;padding:10px 4px 4px}
-  @media(max-width:760px){.shots{grid-template-columns:1fr}h1{font-size:34px}}
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:26px 0}
-  @media(max-width:760px){.steps{grid-template-columns:1fr}}
-  .step{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 2px 10px rgba(20,24,39,.05)}
-  .step .n{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
-  .step h3{margin:0 0 6px;font-size:16px}
-  .step p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
+  .btn-white{background:#fff;color:var(--accent);box-shadow:0 12px 30px rgba(0,0,0,.28)}
+  .btn-ghostw{border:1.5px solid rgba(255,255,255,.55);color:#fff}
+  .stats{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:44px;position:relative;z-index:1}
+  .stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:16px;padding:16px 22px;min-width:168px;backdrop-filter:blur(4px)}
+  .stat b{display:block;font-size:24px;letter-spacing:-.02em}
+  .stat span{font-size:12.5px;opacity:.88}
+  @media(max-width:720px){.hero h1{font-size:36px}.hero p{font-size:16.5px}}
+
+  .portal-strip{text-align:center;padding:22px 24px 0;color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.04em}
+  .portal-strip .chips{margin-top:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+  .portal-strip .pch{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:13px;color:#3d4459}
+
+  section{padding:64px 0 8px}
+  h2{font-size:30px;letter-spacing:-.025em;margin:0 0 10px}
+  .lead{color:var(--muted);font-size:16.5px;line-height:1.65;max-width:680px;margin:0}
+  .reveal{opacity:0;transform:translateY(22px);transition:opacity .6s ease,transform .6s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  /* screenshots in browser frames */
+  .shot-row{display:grid;grid-template-columns:0.82fr 1.18fr;gap:24px;margin-top:30px;align-items:start}
+  @media(max-width:860px){.shot-row{grid-template-columns:1fr}}
+  .browser{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .bbar{display:flex;gap:7px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);background:#fbfbfd}
+  .bbar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .bbar .url{margin-left:10px;background:#eef0f7;color:#6b7280;border-radius:999px;font-size:11.5px;padding:4px 12px}
+  .browser img{width:100%;height:auto;display:block}
+  .browser figcaption{font-size:13px;color:var(--muted);text-align:center;padding:12px 14px 14px;border-top:1px solid var(--line)}
+  figure{margin:0}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+  @media(max-width:860px){.steps{grid-template-columns:1fr}}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;box-shadow:0 2px 10px rgba(20,24,39,.04)}
+  .step .n{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;font-weight:750;display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+  .step h3{margin:0 0 7px;font-size:16.5px}
+  .step p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
   code{background:#eef2ff;color:#3730a3;padding:2px 7px;border-radius:6px;font-size:13px}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:26px 0}
-  @media(max-width:760px){.grid{grid-template-columns:1fr}}
-  .feat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px}
-  .feat h3{margin:0 0 6px;font-size:15.5px}
-  .feat p{margin:0;color:var(--muted);font-size:14px;line-height:1.55}
-  footer{border-top:1px solid var(--line);padding:28px 24px;text-align:center;color:var(--muted);font-size:13px}
-  footer a{color:var(--accent);text-decoration:none;font-weight:600}
+
+  /* features */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:28px}
+  @media(max-width:860px){.grid{grid-template-columns:1fr}}
+  .feat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;transition:transform .15s, box-shadow .15s}
+  .feat:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+  .feat .ico{width:42px;height:42px;border-radius:12px;background:#eef2ff;display:flex;align-items:center;justify-content:center;font-size:20px;margin-bottom:14px}
+  .feat h3{margin:0 0 7px;font-size:16px}
+  .feat p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+
+  /* results */
+  table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:26px;font-size:14.5px;box-shadow:0 2px 10px rgba(20,24,39,.04)}
+  th,td{padding:14px 16px;text-align:left;border-bottom:1px solid #f0f1f8}
+  th{background:#fbfbfd;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:#6b7280}
+  tr:last-child td{border-bottom:none}
+  td.win{font-weight:750;color:#15803d}
+  .charts{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:22px}
+  @media(max-width:860px){.charts{grid-template-columns:1fr}}
+  .charts figure{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+  .charts img{width:100%;height:auto;display:block;border-radius:8px}
+  .charts figcaption{font-size:13px;color:var(--muted);text-align:center;padding-top:10px}
+  .note{font-size:13px;color:var(--muted);margin-top:14px;line-height:1.6}
+
+  details.faq{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 20px;margin-top:12px}
+  details.faq summary{cursor:pointer;font-weight:650;font-size:15px}
+  details.faq p{color:var(--muted);line-height:1.65;font-size:14.5px;margin:10px 0 2px}
+
+  .cta-band{margin:70px 0 0;background:linear-gradient(135deg,var(--accent),var(--accent2));border-radius:22px;color:#fff;text-align:center;padding:52px 28px;box-shadow:0 18px 44px rgba(79,70,229,.35)}
+  .cta-band h2{color:#fff}
+  .cta-band p{opacity:.92;max-width:560px;margin:0 auto 24px;line-height:1.6}
+  footer{border-top:1px solid var(--line);padding:30px 24px;text-align:center;color:var(--muted);font-size:13px;margin-top:64px}
+  footer a{font-weight:600}
 </style>
 </head>
 <body>
-<header class="hero">
-  <div class="logo">◉</div>
-  <h1>FormSight</h1>
-  <p>Fill any web form in one tap — job applications, campus placement, government portals — with an on-device AI that never sees your personal data. No servers. No tracking. No auto-submit.</p>
-  <a class="btn" href="https://github.com/yashisthebatman/formsight/releases/download/v0.1.0/formsight-extension.zip">⬇ Download for Chrome / Edge — free</a>
-  <div class="sub">24 MB zip · MV3 · Works offline · <a href="https://github.com/yashisthebatman/formsight" style="color:#fff;text-decoration:underline">Source on GitHub</a></div>
+
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="#top" style="color:var(--ink)"><span class="logo">◉</span>FormSight</a>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#results">Results</a>
+      <a href="#privacy">Privacy</a>
+      <a href="https://github.com/yashisthebatman/formsight">GitHub</a>
+      <a class="btn-nav" href="https://github.com/yashisthebatman/formsight/releases/download/v0.1.0/formsight-extension.zip">Download free</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="chip">FREE &amp; OPEN SOURCE · CHROME / EDGE · WORKS OFFLINE</div>
+  <h1>Fill any form in one tap.<br>Privately.</h1>
+  <p>Job applications, campus placement, government portals — FormSight fills them from your own profile using an AI model that runs entirely on your device and never sees your personal data.</p>
+  <div class="cta-row">
+    <a class="btn btn-white" href="https://github.com/yashisthebatman/formsight/releases/download/v0.1.0/formsight-extension.zip">⬇ Download for Chrome / Edge</a>
+    <a class="btn btn-ghostw" href="#how">See how it works ↓</a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>99.6%</b><span>field accuracy (held-out test)</span></div>
+    <div class="stat"><b>19.5 MB</b><span>on-device AI model</span></div>
+    <div class="stat"><b>0 bytes</b><span>of personal data leaves your device</span></div>
+    <div class="stat"><b>100%</b><span>Current-vs-Permanent disambiguation</span></div>
+  </div>
 </header>
 
-<div class="wrap">
-  <h2>See it in action</h2>
-  <p class="lead">Set up your profile once (name, email, phone, addresses, education, work — everything stays encrypted on your device). Then whenever a page has a form, FormSight's icon shows a count badge. Open it, review exactly what will be filled, and confirm.</p>
-  <div class="shots">
-    <figure><img src="assets/popup-setup.png" alt="FormSight first-run profile setup screen"><figcaption>One-time, friendly profile setup</figcaption></figure>
-    <figure><img src="assets/form-page.png" alt="A job application form before filling"><figcaption>Messy real-world forms — Workday, Greenhouse, campus &amp; govt portals</figcaption></figure>
-  </div>
-
-  <h2 style="margin-top:44px">Install in 30 seconds</h2>
-  <div class="steps">
-    <div class="step"><div class="n">1</div><h3>Download &amp; unzip</h3><p>Click the download button above and unzip <code>formsight-extension.zip</code> anywhere.</p></div>
-    <div class="step"><div class="n">2</div><h3>Load unpacked</h3><p>Open <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>), turn on <strong>Developer mode</strong>, click <strong>Load unpacked</strong>, and select the unzipped folder.</p></div>
-    <div class="step"><div class="n">3</div><h3>Fill forms</h3><p>Pin FormSight, create your profile, then on any form page tap <strong>Review &amp; fill</strong> and confirm the preview.</p></div>
-  </div>
-
-  <h2>Why people like it</h2>
-  <div class="grid">
-    <div class="feat"><h3>🔒 Private by design</h3><p>The AI only ever sees form <em>structure</em> (labels and hints) — never your values. Your profile is AES-256-GCM encrypted and never leaves your device. Zero network requests.</p></div>
-    <div class="feat"><h3>👀 Preview before filling</h3><p>See exactly what will go into each field — green for confident, amber for “worth a check”, grey for skipped — before anything is written to the page.</p></div>
-    <div class="feat"><h3>🧭 Built for messy forms</h3><p>React apps, Shadow DOM, embedded iframes, Indian campus/govt portals with “PIN Code”, “10th %age”, UPPERCASE labels and DD/MM/YYYY dates — handled, including neighbour disambiguation (Current vs Permanent address).</p></div>
-    <div class="feat"><h3>🛡️ Sensitive fields stay untouched</h3><p>Passwords, card/CVV/OTP/CAPTCHA fields are always skipped. PAN/Aadhaar/passport are locked unless you explicitly opt in.</p></div>
-    <div class="feat"><h3>↩️ Undo anything</h3><p>Every filled field gets a badge; click it (or Undo on the popup) to restore the original value. FormSight never submits forms for you.</p></div>
-    <div class="feat"><h3>⚡ Fast &amp; offline</h3><p>A 19 MB on-device model (WASM) — no account, no internet needed after install, works on any laptop CPU.</p></div>
+<div class="portal-strip">
+  MADE FOR THE FORMS THAT BREAK NORMAL AUTOFILL
+  <div class="chips">
+    <span class="pch">Workday</span><span class="pch">Greenhouse</span><span class="pch">Lever</span><span class="pch">Ashby</span>
+    <span class="pch">Superset</span><span class="pch">Mettl</span><span class="pch">Naukri</span><span class="pch">Govt exam portals</span>
+    <span class="pch">Shadow DOM &amp; React apps</span>
   </div>
 </div>
 
+<div class="wrap">
+
+  <section id="how">
+    <h2 class="reveal">How it works</h2>
+    <p class="lead reveal">Set up your profile once. After that, FormSight quietly watches for forms — its icon shows a badge with the field count — and you fill them with a single reviewed tap.</p>
+    <div class="shot-row">
+      <figure class="browser reveal">
+        <div class="bbar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span class="url">FormSight popup</span></div>
+        <img src="assets/popup-main.png" alt="FormSight popup showing a detected form with a Review and fill button">
+        <figcaption><strong>1.</strong> A form is detected — one tap to review it.</figcaption>
+      </figure>
+      <figure class="browser reveal">
+        <div class="bbar"><i style="background:#f87171"></i><i style="background:#fbbf24"></i><i style="background:#34d399"></i><span class="url">Review before filling</span></div>
+        <img src="assets/popup-preview.png" alt="Preview list showing exactly which fields will be filled, with confidence indicators">
+        <figcaption><strong>2.</strong> See exactly what will be filled — and what will be skipped — before anything happens.</figcaption>
+      </figure>
+    </div>
+
+    <div class="steps">
+      <div class="step reveal"><div class="n">1</div><h3>Create your profile</h3><p>A two-minute setup: essentials first (name, email, phone, address), expandable sections for education, work and links. Optionally protect it with a password. Stored encrypted, only on this device.</p></div>
+      <div class="step reveal"><div class="n">2</div><h3>Browse to any form</h3><p>When a page contains a fillable form, FormSight's toolbar badge shows how many fields it found. No badges or popups interrupting your browsing.</p></div>
+      <div class="step reveal"><div class="n">3</div><h3>Review, then fill</h3><p>Green = confident, amber = worth a check, grey = skipped (with the reason). Confirm and every field fills — formatted correctly for that site (dates, +91 phones, dropdown synonyms) — with one-tap undo. Nothing is ever submitted for you.</p></div>
+    </div>
+  </section>
+
+  <section id="results">
+    <h2 class="reveal">Measured on real messy forms</h2>
+    <p class="lead reveal">We benchmarked FormSight against a 150M-parameter zero-shot AI model and classic rule-based autofill on the same held-out test set of 832 fields from synthetic Workday, ATS, campus-placement and Indian government-style portals. Smaller and specialised wins — by a lot.</p>
+    <div class="reveal">
+    <table>
+      <tr><th>Model</th><th>Accuracy</th><th>Macro-F1</th><th>Neighbour disambiguation</th><th>Size</th></tr>
+      <tr><td><strong>FormSight MiniLM INT8 (on-device)</strong></td><td class="win">99.6%</td><td class="win">99.2%</td><td class="win">100%</td><td>19.5 MB</td></tr>
+      <tr><td>Zero-shot Herb-R 150M (shortlist of 10, n=400)</td><td>54.5%</td><td>48.4%</td><td>13%</td><td>634 MB</td></tr>
+      <tr><td>Classic heuristic / regex autofill</td><td>74.3%</td><td>69.5%</td><td>20%</td><td>—</td></tr>
+    </table>
+    </div>
+    <div class="charts">
+      <figure class="reveal"><img src="assets/accuracy_vs_size.png" alt="Chart comparing model accuracy versus disk size for FormSight, Herb-R and the heuristic baseline"><figcaption>Accuracy vs size — the 19.5 MB specialised model beats the 634 MB generalist</figcaption></figure>
+      <figure class="reveal"><img src="assets/model_comparison.png" alt="Bar chart comparing overall accuracy of the three approaches"><figcaption>Overall accuracy on the same held-out test set</figcaption></figure>
+    </div>
+    <p class="note reveal">Methodology: form-grouped splits (no form appears in train and test), INT8 quantisation with 100% FP32↔INT8 top-1 agreement on the full test set, temperature-calibrated confidence (ECE 0.003). Full raw results: <a href="https://github.com/yashisthebatman/formsight/blob/main/benchmarks/full_kaggle_results.json">benchmarks/full_kaggle_results.json</a>. Synthetic data only — no real person's details were ever used.</p>
+  </section>
+
+  <section id="privacy">
+    <h2 class="reveal">Private by architecture, not by promise</h2>
+    <p class="lead reveal">Most autofill tools send your data somewhere. FormSight was designed so that there's nowhere for it to go.</p>
+    <div class="grid">
+      <div class="feat reveal"><div class="ico">🙈</div><h3>The AI never sees your values</h3><p>The model only reads form <em>structure</em> (labels, hints, neighbouring fields) and answers “this looks like an email field”. Your actual email is fetched from your encrypted profile and typed in locally — the model never touches it.</p></div>
+      <div class="feat reveal"><div class="ico">🔐</div><h3>Encrypted, on-device only</h3><p>Your profile is stored with AES-256-GCM encryption in your browser (optional password; PBKDF2 key derivation). No account, no cloud, no sync, no analytics — and zero network requests in normal use.</p></div>
+      <div class="feat reveal"><div class="ico">🛡️</div><h3>Sensitive fields are locked</h3><p>Passwords, card numbers, CVV, OTP and CAPTCHA fields are always skipped — as are hidden honeypot fields and prompt-injection tricks in page text. PAN/Aadhaar/passport fill only if you explicitly opt in.</p></div>
+      <div class="feat reveal"><div class="ico">👀</div><h3>You approve everything</h3><p>Nothing fills without your tap on the preview, and nothing is ever submitted for you. Each filled field can be undone individually or all at once.</p></div>
+      <div class="feat reveal"><div class="ico">🧹</div><h3>Delete means delete</h3><p>Edit or erase your profile anytime in Settings, export an encrypted backup, or start over — uninstalling removes everything.</p></div>
+      <div class="feat reveal"><div class="ico">📖</div><h3>Open source, auditable</h3><p>Every line — extension, trainer, dataset generator — is public on GitHub under MIT (model weights Apache-2.0). Don't trust us; read us.</p></div>
+    </div>
+  </section>
+
+  <section id="install">
+    <h2 class="reveal">Install in 30 seconds — free</h2>
+    <p class="lead reveal">Chrome blocks direct `.crx` installs from websites by design, so FormSight installs the same way most open-source extensions do: download, unzip, load unpacked. No store fee, no account.</p>
+    <div class="steps">
+      <div class="step reveal"><div class="n">1</div><h3>Download &amp; unzip</h3><p><a href="https://github.com/yashisthebatman/formsight/releases/download/v0.1.0/formsight-extension.zip">Download the zip</a> and unzip it anywhere — you'll see <code>manifest.json</code> at its top level.</p></div>
+      <div class="step reveal"><div class="n">2</div><h3>Load unpacked</h3><p>Open <code>chrome://extensions</code> (Edge: <code>edge://extensions</code>), enable <strong>Developer mode</strong>, click <strong>Load unpacked</strong>, select the unzipped folder.</p></div>
+      <div class="step reveal"><div class="n">3</div><h3>Set up &amp; fill</h3><p>Pin FormSight, complete the two-minute profile setup, then open any form page and tap <strong>Review &amp; fill</strong>.</p></div>
+    </div>
+
+    <details class="faq reveal"><summary>Is it really free? What's the catch?</summary><p>It's free and open source (MIT). The catch is only the install method above — Chrome's Web Store charges developers a one-time $5 fee, so we distribute directly instead. Same code, same model, no account needed.</p></details>
+    <details class="faq reveal"><summary>Does it work offline?</summary><p>Yes — the model, tokenizer and runtime are all bundled in the download. After installing, FormSight makes no network requests at all.</p></details>
+    <details class="faq reveal"><summary>Which browsers are supported?</summary><p>Chrome and Edge (Chromium MV3) today. A free Microsoft Edge Add-ons listing is in preparation; Firefox would need an inference-host port and isn't supported yet.</p></details>
+    <details class="faq reveal"><summary>Will it submit forms for me?</summary><p>Never. FormSight only fills fields you approved in the preview. Reviewing and pressing the site's own Submit button always stays with you.</p></details>
+  </section>
+
+  <div class="cta-band reveal">
+    <h2>Your next application, filled in one tap.</h2>
+    <p>Free, open source, and your details never leave your device.</p>
+    <a class="btn btn-white" href="https://github.com/yashisthebatman/formsight/releases/download/v0.1.0/formsight-extension.zip">⬇ Download FormSight free</a>
+  </div>
+
+</div>
+
 <footer>
-  FormSight v0.1.0 · Open source (MIT) · <a href="privacy-policy.html">Privacy Policy</a> · <a href="https://github.com/yashisthebatman/formsight">GitHub</a>
+  FormSight v0.1.0 · Open source (MIT) · Model weights Apache-2.0 · <a href="privacy-policy.html">Privacy Policy</a> · <a href="https://github.com/yashisthebatman/formsight">GitHub</a>
 </footer>
+
+<script>
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, {threshold: 0.12});
+  document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+</script>
 </body>
 </html>
